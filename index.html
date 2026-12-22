@@ -282,6 +282,13 @@ button.al{cursor:pointer;min-height:44px}
 .al.listo{background:color-mix(in srgb,var(--sl) 12%,var(--card))}.al.listo i{background:var(--sl)}
 .al.mini{background:none;padding:2px 0 0;font-size:12.5px;color:var(--mut);gap:6px}.al.mini i{margin-top:5px;width:7px;height:7px}
 .al.mini.vencida{color:var(--red)}.al.mini.hoy{color:var(--warn)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 0 12px;border-radius:12px;background:var(--pan);cursor:pointer;min-height:56px}
+.sw span{display:grid;gap:2px}.sw b{font-size:15px;font-weight:600}.sw small{font-size:12.5px;color:var(--mut)}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{flex:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;transition:background .15s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.sw input:checked+i{background:var(--pri)}.sw input:checked+i::after{transform:translateX(18px)}
+.sw input:focus-visible+i{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:2px}
 .grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
 .sheet header{background:var(--card);border-bottom:0;padding-top:8px}
 .sheet footer{position:sticky;bottom:0;background:var(--card);padding:10px 0 4px}
@@ -439,13 +446,6 @@ function alertasP(p){if(p.estado==='terminado')return [];const ts=S.tareas.filte
   return out.sort((a,b)=>SEV[b.k]-SEV[a.k])}
 function todasAlertas(){return S.procesos.flatMap(p=>alertasP(p).map(x=>({...x,p}))).sort((a,b)=>SEV[b.k]-SEV[a.k])}
 const alHtml=(x,click=true)=>`<${click&&x.t?'button':'div'} class="al ${x.k}" ${click&&x.t?`data-a="openTarea" data-id="${esc(x.t.id)}"`:''}><i></i><span>${x.t&&!x.self?`<b>${esc(x.t.titulo)}</b> · `:''}${esc(x.txt)}</span></${click&&x.t?'button':'div'}>`;
-const PLANT=[
-  {n:'Casa',d:'Reparaciones, mantenimiento y compras para la casa',c:'#b8860b',t:['Revisar fugas de agua','Cambiar focos fundidos','Hacer limpieza profunda']},
-  {n:'Ropa',d:'Arreglos, lavado y compras de ropa',c:'#6b4bd6',t:['Coser mi pantalón','Llevar ropa a la tintorería']},
-  {n:'Moto',d:'Mantenimiento y trámites de la moto',c:'#ff7a00',t:['Cambiar el aceite','Revisar frenos y llantas','Pagar el refrendo']},
-  {n:'Trabajo',d:'Pendientes y compras para el trabajo',c:'#2e6f8e',t:['Definir pendientes de la semana']},
-  {n:'Proyectos personales',d:'Apps, cursos y cosas que estoy construyendo',c:'#00a650',t:['Definir el siguiente paso']},
-  {n:'Mudanza',d:'Todo lo necesario para cambiarme de casa',c:'#e3120b',t:['Cotizar flete','Conseguir cajas','Cambiar domicilio en el banco']}];
 
 function vProcesos(){
   if(ui.t&&by('tareas',ui.t))return vTarea(by('tareas',ui.t));
@@ -457,7 +457,7 @@ function vProcesos(){
    <p class="lead">Un proceso agrupa tareas con un mismo objetivo; cada tarea puede llevar compras que se descuentan de tus cuentas.</p>
    <div class="acts"><button class="btn pri" data-a="editProceso">Nuevo proceso</button></div></section><section class="sec">`;
   if(term.length)h+=`<div class="chips" role="group" aria-label="Ver procesos"><button class="chip" data-a="pt" data-id="" aria-pressed="${!ui.pt}">Activos (${act.length})</button><button class="chip" data-a="pt" data-id="1" aria-pressed="${!!ui.pt}">Terminados (${term.length})</button></div>`;
-  if(!S.procesos.length)h+=`<div class="empty"><b>Empieza con una plantilla.</b> Crea el proceso con tareas sugeridas y ajústalas a tu gusto.<div class="chips" style="margin:12px 0 0;flex-wrap:wrap">${PLANT.map((x,i)=>`<button class="chip" data-a="usarPlant" data-id="${i}">${esc(x.n)}</button>`).join('')}</div></div>`;
+  if(!S.procesos.length)h+=`<p class="empty"><b>Aún no tienes procesos.</b> Crea uno con “Nuevo proceso”, por ejemplo Casa, Moto o Mudanza.</p>`;
   else if(!ps.length)h+=`<p class="empty">${ui.pt?'Aún no terminas ningún proceso.':'No tienes procesos activos.'}</p>`;
   else h+=`<div class="list">${ps.map(p=>{const ts=S.tareas.filter(t=>t.procesoId===p.id),ab=ts.filter(t=>t.estado!=='hecha'),pe=ab.reduce((a,t)=>a+costo(t).pend,0),al=alertasP(p);
     const sig=[...ab].sort((a,b)=>String(a.fechaLimite||'9').localeCompare(String(b.fechaLimite||'9')))[0];
@@ -805,21 +805,19 @@ async function borrarMov(m){await del('movimientos',m.id);const iv=S.inventario.
   toast('Movimiento eliminado',async()=>{await put('movimientos',m);if(iv)await put('inventario',iv);if(m.tareaId&&m.articuloId){const t=by('tareas',m.tareaId);if(t)await put('tareas',{...t,articulos:(t.articulos||[]).map(x=>x.id===m.articuloId?{...x,comprado:true,movId:m.id,invId:iv?.id||'',real:num(m.monto),cuentaId:m.cuentaId,fecha:m.fecha}:x)})}})}
 
 /* procesos y tareas */
-function formProceso(id,plant){const p=by('procesos',id)||(plant?{nombre:plant.n,descripcion:plant.d,color:plant.c}:{color:'#4338ca'});const nuevo=!id;
-  const cols=[['#4338ca','Índigo'],...COLORES];
+function formProceso(id){const p=by('procesos',id)||{color:'#4338ca'};const nuevo=!id;
   openSheet(nuevo?'Nuevo proceso':'Editar proceso',
-   (nuevo&&!plant?`<p class="hint" style="margin:0 0 6px">Plantillas</p><div class="chips">${PLANT.map((x,i)=>`<button type="button" class="chip" data-a="plantForm" data-id="${i}">${esc(x.n)}</button>`).join('')}</div>`:'')+
-   (plant?`<p class="hint" style="margin-top:0">Se crearán ${plant.t.length} tareas sugeridas: ${plant.t.map(esc).join(', ')}. Puedes editarlas después.</p>`:'')+
    fI('nombre','Nombre',p.nombre||'','text','required autocomplete="off" maxlength="40" placeholder="Corto y claro: Casa, Moto, Mudanza"')+
    fT('descripcion','Objetivo',p.descripcion||'')+`<p class="hint">¿Qué quieres lograr? Ej. “Dejar la moto lista para el viaje de enero”.</p>`+
-   `<div class="two">${fI('fechaMeta','Fecha meta (opcional)',p.fechaMeta||'','date')}${fM('presupuesto','Presupuesto (opcional)',p.presupuesto||'')}</div>`+
-   `<p class="hint">Te aviso cuando se acerque la fecha meta o cuando las compras rebasen el presupuesto.</p>`+fS('color','Color',cols,p.color),
+   `<label class="sw"><span><b>Fecha meta</b><small>Te aviso cuando se acerque y queden tareas</small></span><input type="checkbox" role="switch" name="conMeta" id="f_conMeta" ${p.fechaMeta?'checked':''}><i></i></label>`+
+   `<div id="pMeta" ${p.fechaMeta?'':'hidden'}>${fI('fechaMeta','¿Para cuándo?',p.fechaMeta||'','date')}</div>`+
+   fM('presupuesto','Presupuesto (opcional)',p.presupuesto||'')+`<p class="hint">Te aviso si lo gastado y por comprar rebasa el presupuesto.</p>`,
    async v=>{const n=v.nombre.trim().replace(/^./,c=>c.toUpperCase());if(!n){toast('Escribe un nombre para el proceso');return false}
      if(S.procesos.some(x=>x.id!==id&&x.estado!=='terminado'&&x.nombre.toLowerCase()===n.toLowerCase())){toast('Ya tienes un proceso activo con ese nombre');return false}
-     const nid=await put('procesos',{...p,id,nombre:n,descripcion:v.descripcion.trim(),fechaMeta:v.fechaMeta,presupuesto:num(v.presupuesto),color:v.color,estado:p.estado||'activo'});
-     if(nuevo&&plant)for(const tt of plant.t)await put('tareas',{titulo:tt,subtitulo:'',detalle:'',estado:'pendiente',prioridad:'media',fechaLimite:'',procesoId:nid,notas:'',articulos:[],fotos:[],creado:Date.now()});
+     if(v.conMeta&&!v.fechaMeta){toast('Elige la fecha meta o apaga el interruptor');return false}
+     const nid=await put('procesos',{...p,id,nombre:n,descripcion:v.descripcion.trim(),fechaMeta:v.conMeta?v.fechaMeta:'',presupuesto:num(v.presupuesto),color:p.color||'#4338ca',estado:p.estado||'activo'});
      if(nuevo){ui.v='procesos';ui.p=nid;ui.t=null;ui.fe='abiertas';render()}toast(nuevo?'Proceso creado':'Proceso guardado')},
-   {ok:nuevo?'Crear proceso':'Guardar cambios',onDel:id?async()=>{const n=S.tareas.filter(t=>t.procesoId===id);if(await ask(`Se eliminará “${p.nombre}” y sus ${n.length} tarea(s). El dinero que ya registraste no cambia.`)){for(const t of n)await del('tareas',t.id);await del('procesos',id);ui.p=null;render();toast('Proceso eliminado',async()=>{await put('procesos',p);for(const t of n)await put('tareas',t);render()})}}:null})}
+   {ok:nuevo?'Crear proceso':'Guardar cambios',after:sh=>{const s=sh.querySelector('#f_conMeta'),m=sh.querySelector('#pMeta');s.onchange=()=>{m.hidden=!s.checked;if(s.checked){const f=sh.querySelector('#f_fechaMeta');if(!f.value){const d=new Date();d.setMonth(d.getMonth()+1);f.value=ymd(d)}f.focus()}}},onDel:id?async()=>{const n=S.tareas.filter(t=>t.procesoId===id);if(await ask(`Se eliminará “${p.nombre}” y sus ${n.length} tarea(s). El dinero que ya registraste no cambia.`)){for(const t of n)await del('tareas',t.id);await del('procesos',id);ui.p=null;render();toast('Proceso eliminado',async()=>{await put('procesos',p);for(const t of n)await put('tareas',t);render()})}}:null})}
 function formTarea(id){const t=by('tareas',id)||{estado:'pendiente',prioridad:'media',procesoId:ui.p};
   openSheet(id?'Editar tarea':'Nueva tarea',
    fI('titulo','Qué hay que hacer',t.titulo||'','text','required autocomplete="off" maxlength="60" placeholder="Empieza con un verbo: Coser mi pantalón"')+fI('subtitulo','Para qué o cuál (opcional)',t.subtitulo||'','text','autocomplete="off" placeholder="Ej. El de mezclilla azul"')+fT('detalle','Detalle',t.detalle||'')+
@@ -954,7 +952,6 @@ const A={
   openProceso:id=>{ui.p=id;ui.t=null;ui.fe='abiertas';render()},
   openTarea:id=>{const t=by('tareas',id);ui.v='procesos';ui.p=t?.procesoId||null;ui.t=id;render()},
   fe:id=>{ui.fe=id;render()},pt:id=>{ui.pt=id;render()},
-  usarPlant:i=>formProceso(null,PLANT[+i]),plantForm:i=>{closeSheet();setTimeout(()=>formProceso(null,PLANT[+i]),60)},
   qFecha:d=>{const el=$('#f_fechaLimite');if(!el)return;if(d===''){el.value='';return}const x=new Date();x.setDate(x.getDate()+(+d));el.value=ymd(x)},
   terminarProc:async id=>{const p=by('procesos',id);if(!p)return;await put('procesos',{...p,estado:'terminado',terminado:hoy()});ui.p=null;render();toast('Proceso terminado',async()=>{await put('procesos',p);render()})},
   reabrirProc:async id=>{const p=by('procesos',id);if(p){await put('procesos',{...p,estado:'activo'});toast('Proceso reabierto')}},fi:id=>{ui.fi=id;render()},editInv:id=>formInv(id),cat:id=>{ui.cat=id;render()},
