@@ -529,17 +529,24 @@ function vTarea(t){
   ${assets?`<section class="sec"><div class="sh"><h2>Fotos</h2></div><div class="photos">${(t.fotos||[]).map(f=>`<figure><img src="${esc(fotoSrc(f))}" alt="Foto de la tarea" loading="lazy"><button data-a="delFoto" data-id="${esc(f)}" aria-label="Quitar foto">×</button></figure>`).join('')}<label class="upl">+ Foto<input type="file" accept="image/*" id="fotoIn"></label></div></section>`:''}
   <div class="acts" style="margin-top:28px"><button class="btn" data-a="editTarea" data-id="${esc(t.id)}">Editar tarea</button></div>`}
 
+function rangoDe(k){const t=new Date(),y=t.getFullYear(),m=t.getMonth();
+  if(k==='mesant')return[ymd(new Date(y,m-1,1)),ymd(new Date(y,m,0))];
+  if(k==='d30'){const a=new Date();a.setDate(a.getDate()-29);return[ymd(a),hoy()]}
+  if(k==='anio')return[y+'-01-01',hoy()];if(k==='todo')return['',''];return[ymd(new Date(y,m,1)),hoy()]}
+function rangoMov(){if(ui.rg==='custom')return[ui.d1||'',ui.d2||''];return rangoDe(ui.rg||'mes')}
 function vMovs(){
-  const k=ui.mm||hoy().slice(0,7);
-  let ms=S.movimientos.filter(m=>String(m.fecha).slice(0,7)===k);
+  const [d1,d2]=rangoMov();
+  let ms=S.movimientos.filter(m=>(!d1||String(m.fecha)>=d1)&&(!d2||String(m.fecha)<=d2));
   if(ui.mc)ms=ms.filter(m=>m.cuentaId===ui.mc||m.destinoId===ui.mc);
   if(ui.mt)ms=ms.filter(m=>m.tipo===ui.mt);
   const q=(ui.q||'').trim().toLowerCase();if(q)ms=ms.filter(m=>[m.concepto,nom('categorias',m.categoriaId),nom('tiendas',m.tiendaId),nom('fuentes',m.fuenteId),nom('cuentas',m.cuentaId),String(m.monto)].join(' ').toLowerCase().includes(q));
   ms.sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||(b.creado||0)-(a.creado||0));
   let e=0,s=0;ms.forEach(m=>{if(m.tipo==='entrada')e+=num(m.monto);if(m.tipo==='salida')s+=num(m.monto)});
-  let h=`<section><p class="kick">Movimientos</p><h1>${!ms.length&&!e&&!s?'Sin movimientos':(e-s)>=0?'Vas '+money(e-s)+' arriba':'Vas '+money(s-e)+' abajo'}</h1></section><section class="sec">
-  <div class="mnav"><button class="btn sm ghost" data-a="mes" data-id="-1" aria-label="Mes anterior">‹</button><strong>${esc(mesNom(k))}</strong><button class="btn sm ghost" data-a="mes" data-id="1" aria-label="Mes siguiente" ${k>=hoy().slice(0,7)?'disabled':''}>›</button></div><div class="filt"><input type="search" id="fQ" value="${esc(ui.q||'')}" placeholder="Buscar concepto, tienda o categoría" aria-label="Buscar" autocomplete="off"><select id="fCta" aria-label="Cuenta"><option value="">Todas las cuentas</option>${S.cuentas.map(c=>`<option value="${esc(c.id)}" ${ui.mc===c.id?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select><select id="fTipo" aria-label="Tipo"><option value="">Todo</option><option value="entrada" ${ui.mt==='entrada'?'selected':''}>Entradas</option><option value="salida" ${ui.mt==='salida'?'selected':''}>Salidas</option><option value="transferencia" ${ui.mt==='transferencia'?'selected':''}>Transferencias</option><option value="rendimiento" ${ui.mt==='rendimiento'?'selected':''}>Rendimientos</option></select></div>
-  <div class="trio"><div><b class="pos">${money(e)}</b><span>Entradas</span></div><div><b class="neg">${money(s)}</b><span>Salidas</span></div><div><b>${money(e-s)}</b><span>Neto</span></div></div>`;
+  const RG={mes:'Este mes',mesant:'Mes pasado',d30:'Últimos 30 días',anio:'Este año',todo:'Todo'};
+  let h=`<section><p class="kick">Historial</p></section><section class="sec">
+  <div class="chips" role="group" aria-label="Periodo">${Object.entries(RG).map(([k,l])=>`<button class="chip" data-a="rango" data-id="${k}" aria-pressed="${(ui.rg||'mes')===k}">${l}</button>`).join('')}</div>
+  <div class="two">${fI('d1','Desde',d1,'date')}${fI('d2','Hasta',d2,'date')}</div><div class="filt"><input type="search" id="fQ" value="${esc(ui.q||'')}" placeholder="Buscar concepto, tienda o categoría" aria-label="Buscar" autocomplete="off"><select id="fCta" aria-label="Cuenta"><option value="">Todas las cuentas</option>${S.cuentas.map(c=>`<option value="${esc(c.id)}" ${ui.mc===c.id?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select><select id="fTipo" aria-label="Tipo"><option value="">Todo</option><option value="entrada" ${ui.mt==='entrada'?'selected':''}>Entradas</option><option value="salida" ${ui.mt==='salida'?'selected':''}>Salidas</option><option value="transferencia" ${ui.mt==='transferencia'?'selected':''}>Transferencias</option><option value="rendimiento" ${ui.mt==='rendimiento'?'selected':''}>Rendimientos</option></select></div>
+  <div class="trio"><div><b class="pos">${money(e)}</b><span>Entradas totales</span></div><div><b class="neg">${money(s)}</b><span>Salidas totales</span></div><div><b class="${e-s<0?'neg':''}">${money(e-s)}</b><span>Neto</span></div></div><p class="hint" style="margin:8px 2px 0">${ms.length} movimiento${ms.length===1?'':'s'}${d1||d2?` del ${d1?esc(fCorta(d1)):'inicio'} al ${d2?esc(fCorta(d2)):'hoy'}`:' en total'}. Las transferencias no cuentan como entrada ni salida.</p>`;
   if(!ms.length)return h+`<p class="empty" style="margin-top:14px">${q?'Nada coincide con “'+esc(ui.q)+'”.':'No hay movimientos con estos filtros. Usa el botón + para registrar uno.'}</p></section>`;
   let last='';h+='<div>';let open=false;
   for(const m of ms){if(m.fecha!==last){last=m.fecha;const d=pd(m.fecha);h+=(open?'</div>':'')+`<div class="day">${DIAS[d.getDay()]} ${d.getDate()} ${MES[d.getMonth()]}</div><div class="list">`;open=true}
@@ -645,6 +652,7 @@ function draw(){raf=0;if(!booted)return;calcSaldos();
   const nv=proximos(0).filter(x=>!x.entrada).length,bd=$('#bdg');bd.hidden=!nv;bd.textContent=nv;const np=todasAlertas().filter(x=>SEV[x.k]>=2).length,bp=$('#bdgP');bp.hidden=!np;bp.textContent=np;const bm=$('#bdgM');bm.hidden=!(nv+np);bm.textContent=nv+np}
 function bindView(){
   const car=$('#accCar');if(car){const dots=[...document.querySelectorAll('.accdots i')];const upd=()=>{const w=(car.firstElementChild?.offsetWidth||250)+12,k=Math.round(car.scrollLeft/w);dots.forEach((d,i)=>d.classList.toggle('on',i===Math.min(k,dots.length-1)))};car.onscroll=upd;car.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();A.accMove(1)}if(e.key==='ArrowLeft'){e.preventDefault();A.accMove(-1)}};upd()}
+  const fd1=$('#main #f_d1'),fd2=$('#main #f_d2');if(fd1&&fd2){const ch=()=>{let a=fd1.value,b=fd2.value;if(a&&b&&a>b)[a,b]=[b,a];ui.rg='custom';ui.d1=a;ui.d2=b;render()};fd1.onchange=ch;fd2.onchange=ch}
   const fq=$('#fQ'),fc=$('#fCta'),ft=$('#fTipo');
   if(fq)fq.oninput=()=>{ui.q=fq.value;clearTimeout(fq.t);fq.t=setTimeout(render,180)};
   if(fc)fc.onchange=()=>{ui.mc=fc.value;render()};
@@ -1026,6 +1034,7 @@ const A={
   close:()=>closeSheet(),
   eye:()=>{hide=!hide;try{localStorage.setItem('bolsillo-hide',hide?'1':'0')}catch(e){}syncEye();render()},
   irProx:()=>$('#prox')?.scrollIntoView({behavior:'smooth'}),
+  rango:k=>{ui.rg=k;const[a,b]=rangoDe(k);ui.d1=a;ui.d2=b;render()},
   mes:d=>{ui.mm=addMonths((ui.mm||hoy().slice(0,7))+'-01',+d).slice(0,7);render()},
   toggleHecha:async id=>{const t=by('tareas',id);if(!t)return;const e=t.estado==='hecha'?'pendiente':'hecha',n={...t,estado:e};await put('tareas',n);const r=await syncProc(t.procesoId,n);if(e==='hecha'&&r!=='terminado')toast('¡Hecha! '+t.titulo,async()=>{await put('tareas',t);await syncProc(t.procesoId,t)})},
   recMov:id=>{const o=by('movimientos',id),sh=$('#sheet');if(!o)return;const set=(s,v)=>{const el=sh.querySelector(s);if(el&&v!=null&&[...(el.options||[{value:v}])].some(x=>x.value===v))el.value=v};const r=['entrada','salida','transferencia'].includes(o.tipo)?sh.querySelector(`input[name=tipo][value=${o.tipo}]`):null;if(r){r.checked=true;r.dispatchEvent(new Event('change'))}sh.querySelector('#f_concepto').value=o.concepto||'';set('#f_cuentaId',o.cuentaId);set('#f_categoriaId',o.categoriaId);set('#f_tiendaId',o.tiendaId);set('#f_fuenteId',o.fuenteId);set('#f_destinoId',o.destinoId);sh.querySelector('#f_cuentaId').dispatchEvent(new Event('change'));const mo=sh.querySelector('#f_monto');mo.value=num(o.monto);mo.dispatchEvent(new Event('input'));mo.focus();mo.select()},
