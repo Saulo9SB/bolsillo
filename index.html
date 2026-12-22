@@ -217,6 +217,9 @@ main{padding-top:10px}
 .steps li{background:var(--pan);border-radius:12px}
 /* cuentas */
 .acc{gap:12px;padding:2px 2px 10px;margin:0 -2px}
+.accnav{display:flex;gap:6px}.accnav .btn{width:40px;font-size:18px;padding:0}
+.acc{scroll-behavior:smooth;scrollbar-width:none}.acc::-webkit-scrollbar{display:none}
+.accdots{display:flex;justify-content:center;gap:6px;margin-top:2px}.accdots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .2s,background .2s}.accdots i.on{width:18px;background:var(--pri)}
 .acc>button{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:16px;flex-basis:min(74%,250px)}
 .acc .v{font-size:23px;font-weight:800}
 .meter{height:6px;border-radius:6px;overflow:hidden;background:var(--pan)}.meter i{background:var(--pri);border-radius:6px}.meter.over i{background:var(--red)}
@@ -404,12 +407,7 @@ function vInicio(){
   <div class="hero"><span class="hl">Gastado en ${esc(MESL[+k.slice(5)-1])}</span><b class="hv">${money(s)}</b><span class="hs">Entró ${money(e)} · ${neto>=0?'te quedan '+money(neto):'gastaste '+money(-neto)+' de más'}</span>
    <div class="hrow"><div><span>Disponible</span><b>${money(bancos)}</b></div><div><span>Deudas</span><b>${money(deuda)}</b></div><div><span>Patrimonio neto</span><b>${money(patri)}</b></div></div></div>
   <div class="figs"><div><span>Por pagar en 30 días</span><b>${money(porPagar)}</b></div><div><span>Por gastar en tareas</span><b>${money(pend)}</b></div></div></section>`;
-  const st=[S.cuentas.length,S.categorias.length,S.programados.length];
-  if(st.some(x=>!x)){const ok='<span class="pill hecha">Listo</span>';h+=`<section class="sec"><div class="pan"><h3>Empieza en tres pasos</h3><ol class="steps">
-    <li><span><b>1.</b> Da de alta tus cuentas</span>${st[0]?ok:'<span class="acts" style="margin:0"><button class="btn sm pri" data-a="sugCuentas">Mercado Pago y DiDi Card</button><button class="btn sm" data-a="editCuenta">Otra cuenta</button></span>'}</li>
-    <li><span><b>2.</b> Agrega categorías de gasto</span>${st[1]?ok:'<button class="btn sm" data-a="sugCats">Usar sugeridas</button>'}</li>
-    <li><span><b>3.</b> Programa tus pagos (Netflix, YouTube Music, Anthropic…)</span>${st[2]?ok:'<button class="btn sm" data-a="editProg">Agregar pago</button>'}</li></ol></div></section>`}
-  if(S.cuentas.length)h+=`<section class="sec"><div class="sh"><h2>Cuentas</h2><button class="btn sm ghost" data-a="editCuenta">Nueva</button></div><div class="acc">${S.cuentas.map(cardCuenta).join('')}</div></section>`;
+  h+=`<section class="sec"><div class="sh"><h2>Cuentas</h2>${S.cuentas.length>1?`<span class="accnav"><button class="btn sm ghost" data-a="accMove" data-id="-1" aria-label="Cuenta anterior">‹</button><button class="btn sm ghost" data-a="accMove" data-id="1" aria-label="Cuenta siguiente">›</button></span>`:''}</div>${S.cuentas.length?`<div class="acc" id="accCar" tabindex="0" aria-label="Carrusel de cuentas">${S.cuentas.map(cardCuenta).join('')}</div>${S.cuentas.length>1?`<div class="accdots" aria-hidden="true">${S.cuentas.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`:`<p class="empty">Aún no tienes cuentas. Agrégalas en Catálogos → Cuentas.</p>`}</section>`;
   h+=`<section class="sec"><div class="sh"><h2>Entradas y salidas</h2><span class="mut">Sin transferencias</span></div>
    <div class="trio"><div><b class="pos">${money(e)}</b><span>Entradas</span></div><div><b class="neg">${money(s)}</b><span>Salidas</span></div><div><b class="${neto<0?'neg':''}">${money(neto)}</b><span>Neto</span></div></div>
    <div class="bars" style="margin-top:16px">${meses.map(m=>`<div class="bar" role="img" aria-label="${m.l}: entradas ${money(m.e)}, salidas ${money(m.s)}"><span>${m.l}</span><span class="b"><i class="e" style="width:${(m.e/mx*100).toFixed(1)}%" title="Entradas ${money(m.e)}"></i><i class="s" style="width:${(m.s/mx*100).toFixed(1)}%" title="Salidas ${money(m.s)}"></i></span><span class="vv">${m.e||m.s?`<span>${money(m.e)}</span><span class="mut">${money(m.s)}</span>`:'<span class="mut">—</span>'}</span></div>`).join('')}</div>
@@ -615,6 +613,7 @@ function draw(){raf=0;if(!booted)return;calcSaldos();
   bindView();if(aid){const el=document.getElementById(aid);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(...sel)}catch(e){}}}
   const nv=proximos(0).filter(x=>!x.entrada).length,bd=$('#bdg');bd.hidden=!nv;bd.textContent=nv;const np=todasAlertas().filter(x=>SEV[x.k]>=2).length,bp=$('#bdgP');bp.hidden=!np;bp.textContent=np}
 function bindView(){
+  const car=$('#accCar');if(car){const dots=[...document.querySelectorAll('.accdots i')];const upd=()=>{const w=(car.firstElementChild?.offsetWidth||250)+12,k=Math.round(car.scrollLeft/w);dots.forEach((d,i)=>d.classList.toggle('on',i===Math.min(k,dots.length-1)))};car.onscroll=upd;car.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();A.accMove(1)}if(e.key==='ArrowLeft'){e.preventDefault();A.accMove(-1)}};upd()}
   const fq=$('#fQ'),fc=$('#fCta'),ft=$('#fTipo');
   if(fq)fq.oninput=()=>{ui.q=fq.value;clearTimeout(fq.t);fq.t=setTimeout(render,180)};
   if(fc)fc.onchange=()=>{ui.mc=fc.value;render()};
@@ -972,6 +971,7 @@ const A={
   bioOn:()=>bioOn(),bioUnlock:()=>bioUnlock(),bioOff:async()=>{if(await putCfg({bio:null})){toast('Huella quitada');render()}},
   notifOn:async()=>{const p=await Notification.requestPermission();render();if(p==='granted'){toast('Avisos activados');try{const reg=await navigator.serviceWorker?.ready;await reg?.periodicSync?.register('bolsillo-avisos',{minInterval:12*3600e3})}catch(e){}avisos(true)}else toast('No se activaron los avisos')},
   notifTest:async()=>{const{n}=pendientesHoy();if(!n){const reg=await navigator.serviceWorker?.getRegistration?.();const o={body:'Así se verán tus avisos de pagos y tareas.',icon:'icon-192.png',tag:'bolsillo-test'};reg?reg.showNotification('Bolsillo',o):new Notification('Bolsillo',o)}else avisos(true)},
+  accMove:d=>{const c=$('#accCar');if(!c)return;const w=c.firstElementChild?.offsetWidth||250;c.scrollBy({left:(+d)*(w+12),behavior:'smooth'})},
   pagarProg:id=>pagarProg(id),pagarPrest:id=>pagarPrest(id),editPrest:id=>formPrest(id),pagarTarjeta:id=>pagarTarjeta(id),
   sugGbm:async()=>{const id=await put('cuentas',{nombre:'GBM',tipo:'inversion',saldoInicial:0,color:'#121212'});toast('GBM agregada: pon lo que llevas aportado');for(let i=0;i<20&&!by('cuentas',id);i++)await new Promise(r=>setTimeout(r,100));if(by('cuentas',id))formCuenta(id)},
   sugCuentas,sugCats,sugFuentes,sugConc,editConc:id=>formConc(id),pickConc:id=>aplicarConc(by('conceptos',id)),verConc:()=>{closeSheet();ui.v='catalogos';ui.cat='conceptos';render()},

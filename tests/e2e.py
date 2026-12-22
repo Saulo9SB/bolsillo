@@ -37,7 +37,9 @@ async def main():
             ok('Arranca guardando en el teléfono', 'Guardado' in await pg.inner_text('#estado'))
             ok('Service worker registrado', await pg.evaluate("navigator.serviceWorker.getRegistration().then(r=>!!r)"))
             # cuentas y saldos
-            await pg.click('text=Mercado Pago y DiDi Card'); await W(pg); await pg.click('[data-a=sugCats]'); await W(pg)
+            await nav(pg,'catalogos'); await pg.click('[data-a=sugCuentas]'); await W(pg); await pg.click('[data-a=cat][data-id=categorias]'); await W(pg); await pg.click('[data-a=sugCats]'); await W(pg); await nav(pg,'inicio')
+            ok('Inicio sin pasos iniciales ni botón de nueva cuenta', await pg.locator('#main .steps').count()==0 and await pg.locator('#main [data-a=editCuenta]:not([data-id])').count()==0)
+            ok('Carrusel de cuentas con navegación', await pg.locator('#accCar > button').count()==2 and await pg.locator('[data-a=accMove]').count()==2)
             await mov(pg,'Entrada',10000,'Sueldo')
             await mov(pg,'Salida',1200.50,'Despensa',cat='Comida')
             await pg.click('.acc button:has-text("DiDi")'); await W(pg); await pg.fill('#f_deuda','2000'); await pg.fill('#f_limite','8000'); await pg.click('#sOk'); await W(pg)
