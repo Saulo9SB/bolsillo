@@ -41,8 +41,8 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 24px}
 .eye{width:44px;height:44px;border:0;background:none;cursor:pointer;color:var(--mut);display:grid;place-items:center}.eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}.eye[aria-pressed=true]{color:var(--red)}.eye[aria-pressed=true] svg{stroke-dasharray:2 2}
 </style>
 <header class="top">
-  <span class="tab">Bolsillo</span>
-  <span style="display:flex;align-items:center;gap:6px"><small id="estado">Conectando…</small><button class="eye" id="eye" data-a="eye" aria-label="Ocultar montos" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
+  <span style="display:flex;align-items:center;gap:8px"><button class="burger" id="burger" data-a="menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="mbadge" id="bdgM" hidden></span></button><span class="tab">Bolsillo</span></span>
+  <span style="display:flex;align-items:center;gap:6px"><small id="estado">Conectando…</small><button class="eye addb" data-a="nuevoMov" aria-label="Nuevo movimiento"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="eye" id="eye" data-a="eye" aria-label="Ocultar montos" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
 </header>
 <main id="main"><p class="loading">Cargando tus cuentas y tareas…</p></main>
 
@@ -55,14 +55,19 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 24px}
 .nav .add span{width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;margin-top:-18px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .nav .add span svg{stroke:#fff;stroke-width:2.4}
 </style>
-<nav class="nav" aria-label="Secciones">
-  <button data-a="nav" data-id="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="badge" id="bdg" hidden></span>Inicio</button>
-  <button data-a="nav" data-id="procesos"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/></svg><span class="badge" id="bdgP" hidden></span>Procesos</button>
-  <button data-a="nav" data-id="inventario"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Inventario</button>
-  <button class="add" data-a="nuevoMov" aria-label="Nuevo movimiento"><span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
-  <button data-a="nav" data-id="movimientos"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>Historial</button>
-  <button data-a="nav" data-id="catalogos"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Catálogos</button>
-</nav>
+<div class="dveil" id="dveil" data-a="menuClose"></div>
+<aside class="drawer" id="drawer" aria-label="Menú" aria-hidden="true">
+  <div class="dhead"><span class="tab">Bolsillo</span><button class="x" data-a="menuClose" aria-label="Cerrar menú">×</button></div>
+  <nav>
+    <button class="ditem" data-a="nav" data-id="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span><span class="dbadge" id="bdg" hidden></span></button>
+    <button class="ditem" data-a="nav" data-id="procesos"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/></svg><span>Procesos</span><span class="dbadge" id="bdgP" hidden></span></button>
+    <button class="ditem" data-a="nav" data-id="inventario"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><span>Inventario</span></button>
+    <button class="ditem" data-a="nav" data-id="movimientos"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span>Historial</span></button>
+    <button class="ditem" data-a="nav" data-id="catalogos"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Catálogos</span></button>
+    <p class="dsub">Catálogos</p>
+    <div class="dcats"><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button><button class="dcat" data-a="navCat" data-id="programados">Pagos programados</button><button class="dcat" data-a="navCat" data-id="prestamos">Préstamos</button><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button><button class="dcat" data-a="navCat" data-id="categorias">Categorías</button><button class="dcat" data-a="navCat" data-id="fuentes">Fuentes de ingreso</button><button class="dcat" data-a="navCat" data-id="tiendas">Tiendas</button><button class="dcat" data-a="navCat" data-id="presupuestos">Presupuestos</button><button class="dcat" data-a="navCat" data-id="fiscal">Datos fiscales</button><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></div>
+  </nav>
+</aside>
 
 <style>
 .kick{color:var(--red);font-weight:600;font-size:14px;margin:0 0 6px}
@@ -289,6 +294,26 @@ button.al{cursor:pointer;min-height:44px}
 .sw i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
 .sw input:checked+i{background:var(--pri)}.sw input:checked+i::after{transform:translateX(18px)}
 .sw input:focus-visible+i{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:2px}
+body{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+.burger{position:relative;width:44px;height:44px;border:0;border-radius:12px;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.burger svg,.addb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.addb{background:var(--pri)!important;color:var(--pri-ink)!important}
+.mbadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px Inter,sans-serif;padding:0 5px;text-align:center}
+.dveil{position:fixed;inset:0;z-index:18;background:rgba(10,14,30,.4);opacity:0;pointer-events:none;transition:opacity .2s}.dveil.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;z-index:19;width:min(300px,84vw);background:var(--card);box-shadow:8px 0 30px rgba(0,0,0,.18);transform:translateX(-105%);transition:transform .22s ease;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));visibility:hidden}
+.drawer.on{transform:none;visibility:visible}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:0 4px 12px}
+.ditem{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:600 16px/1 Inter,sans-serif;cursor:pointer;text-align:left}
+.ditem svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none;color:var(--mut)}
+.ditem span:first-of-type{flex:1}
+.ditem[aria-current=page]{background:var(--pri-soft);color:var(--pri)}.ditem[aria-current=page] svg{color:var(--pri)}
+.dbadge{min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font:700 12px/22px Inter,sans-serif;text-align:center;padding:0 6px}
+.dsub{margin:16px 12px 6px;font-size:12.5px;color:var(--mut);font-weight:600}
+.dcats{display:grid;gap:2px}
+.dcat{min-height:42px;padding:0 12px 0 48px;border:0;border-radius:10px;background:none;color:var(--ink);font:500 15px/1 Inter,sans-serif;text-align:left;cursor:pointer}
+.dcat[aria-current=true]{color:var(--pri);background:var(--pri-soft)}
+.ditem:focus-visible,.dcat:focus-visible,.burger:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}
+.toast{bottom:calc(24px + env(safe-area-inset-bottom))!important}.sheet.on~.toast{bottom:auto!important}
 .grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
 .sheet header{background:var(--card);border-bottom:0;padding-top:8px}
 .sheet footer{position:sticky;bottom:0;background:var(--card);padding:10px 0 4px}
@@ -609,9 +634,9 @@ function draw(){raf=0;if(!booted)return;calcSaldos();
   const ae=document.activeElement,aid=ae&&ae.id&&$('#main').contains(ae)?ae.id:null,sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
   const y=window.scrollY,keep=draw.lastV===ui.v+ui.p+ui.t+ui.cat;
   $('#main').innerHTML=(V[ui.v]||vInicio)();if(keep)window.scrollTo(0,y);else window.scrollTo(0,0);draw.lastV=ui.v+ui.p+ui.t+ui.cat;
-  document.querySelectorAll('.nav [data-a=nav]').forEach(b=>b.dataset.id===ui.v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  document.querySelectorAll('#drawer [data-a=nav]').forEach(b=>b.dataset.id===ui.v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.querySelectorAll('#drawer [data-a=navCat]').forEach(b=>ui.v==='catalogos'&&b.dataset.id===ui.cat?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
   bindView();if(aid){const el=document.getElementById(aid);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(...sel)}catch(e){}}}
-  const nv=proximos(0).filter(x=>!x.entrada).length,bd=$('#bdg');bd.hidden=!nv;bd.textContent=nv;const np=todasAlertas().filter(x=>SEV[x.k]>=2).length,bp=$('#bdgP');bp.hidden=!np;bp.textContent=np}
+  const nv=proximos(0).filter(x=>!x.entrada).length,bd=$('#bdg');bd.hidden=!nv;bd.textContent=nv;const np=todasAlertas().filter(x=>SEV[x.k]>=2).length,bp=$('#bdgP');bp.hidden=!np;bp.textContent=np;const bm=$('#bdgM');bm.hidden=!(nv+np);bm.textContent=nv+np}
 function bindView(){
   const car=$('#accCar');if(car){const dots=[...document.querySelectorAll('.accdots i')];const upd=()=>{const w=(car.firstElementChild?.offsetWidth||250)+12,k=Math.round(car.scrollLeft/w);dots.forEach((d,i)=>d.classList.toggle('on',i===Math.min(k,dots.length-1)))};car.onscroll=upd;car.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();A.accMove(1)}if(e.key==='ArrowLeft'){e.preventDefault();A.accMove(-1)}};upd()}
   const fq=$('#fQ'),fc=$('#fCta'),ft=$('#fTipo');
@@ -637,6 +662,7 @@ function openSheet(title,body,onSubmit,{ok='Guardar',onDel=null,after=null,extra
     const b=$('#sOk');if(b)b.disabled=true;try{const r=await sheetFn?.(v);if(r!==false)closeSheet()}catch(e){console.error(e);toast(errMsg(e))}finally{if(b)b.disabled=false}};
   after?.(sh);setTimeout(()=>sh.querySelector('input:not([type=hidden]),select,textarea')?.focus({preventScroll:true}),230)}
 let askR=null;
+function closeMenu(){const d=$('#drawer');if(!d.classList.contains('on'))return;d.classList.remove('on');d.setAttribute('aria-hidden','true');$('#dveil').classList.remove('on');$('#burger').setAttribute('aria-expanded','false')}
 function closeSheet(){$('#sheet').classList.remove('on');$('#veil').classList.remove('on');sheetFn=sheetDel=null;if(askR){const r=askR;askR=null;r(false)}}
 function ask(text,ok='Eliminar'){if(askR){askR(false);askR=null}return new Promise(r=>{openSheet('¿Seguro?',`<p style="margin:0 0 16px">${esc(text)}</p>`,()=>{const f=askR;askR=null;f?.(true)},{ok});askR=r})}
 
@@ -956,7 +982,10 @@ addEventListener('keydown',e=>{if(!$('#lock').classList.contains('on'))return;if
 
 /* ---------- acciones ---------- */
 const A={
-  nav:id=>{if(ui.v===id&&id==='procesos'){ui.p=null;ui.t=null}ui.v=id;render()},
+  menu:()=>{const d=$('#drawer');d.classList.add('on');d.setAttribute('aria-hidden','false');$('#dveil').classList.add('on');$('#burger').setAttribute('aria-expanded','true');setTimeout(()=>d.querySelector('[aria-current]')?.focus?.({preventScroll:true}),200)},
+  menuClose:()=>closeMenu(),
+  navCat:id=>{closeMenu();ui.v='catalogos';ui.cat=id;render()},
+  nav:id=>{closeMenu();if(ui.v===id&&id==='procesos'){ui.p=null;ui.t=null}ui.v=id;render()},
   back:()=>{ui.p=null;ui.t=null;render()},
   backTarea:()=>{ui.t=null;render()},
   openProceso:id=>{ui.p=id;ui.t=null;ui.fe='abiertas';render()},
@@ -997,7 +1026,7 @@ const A={
 };
 const busy=new Set();
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=A[b.dataset.a];if(!a)return;if(b.tagName==='BUTTON'&&b.type!=='submit')e.preventDefault();const key=b.dataset.a+':'+(b.dataset.id||'');if(busy.has(key))return;busy.add(key);try{await a(b.dataset.id||'',b,e)}catch(err){console.error(err);toast(errMsg(err))}finally{busy.delete(key)}});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on'))closeSheet()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#sheet').classList.contains('on'))closeSheet();else closeMenu()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&idb){render();avisos()}});
 addEventListener('claude:export',e=>e.detail?.setRows?.('#main',S.movimientos.map(m=>({Fecha:m.fecha,Tipo:m.tipo,Concepto:m.concepto||'',Monto:m.monto,Cuenta:nom('cuentas',m.cuentaId),Destino:nom('cuentas',m.destinoId),Categoría:nom('categorias',m.categoriaId),'Concepto catálogo':nom('conceptos',m.conceptoId),Fuente:nom('fuentes',m.fuenteId),Tienda:nom('tiendas',m.tiendaId)}))));
 

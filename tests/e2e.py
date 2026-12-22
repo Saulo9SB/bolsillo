@@ -9,7 +9,7 @@ def ok(name,cond,info=''):
 def money(s): return float(re.sub(r'[^0-9.\-]','',s.replace('−','-')) or 0)
 
 async def W(pg,t=250): await pg.wait_for_timeout(t)
-async def nav(pg,v): await pg.click(f'[data-a=nav][data-id={v}]'); await W(pg)
+async def nav(pg,v): await pg.click('#burger'); await W(pg,300); await pg.click(f'#drawer [data-a=nav][data-id={v}]'); await W(pg)
 async def mov(pg,tipo,monto,concepto='',cuenta=None,destino=None,cat=None):
     await pg.click('[data-a=nuevoMov]'); await W(pg)
     await pg.click(f'#sheet label:has-text("{tipo}")')
@@ -39,6 +39,7 @@ async def main():
             # cuentas y saldos
             await nav(pg,'catalogos'); await pg.click('[data-a=sugCuentas]'); await W(pg); await pg.click('[data-a=cat][data-id=categorias]'); await W(pg); await pg.click('[data-a=sugCats]'); await W(pg); await nav(pg,'inicio')
             ok('Inicio sin pasos iniciales ni botón de nueva cuenta', await pg.locator('#main .steps').count()==0 and await pg.locator('#main [data-a=editCuenta]:not([data-id])').count()==0)
+            ok('Sin barra inferior; menú hamburguesa con secciones', await pg.locator('nav.nav').count()==0 and await pg.locator('#drawer [data-a=nav]').count()==5)
             ok('Carrusel de cuentas con navegación', await pg.locator('#accCar > button').count()==2 and await pg.locator('[data-a=accMove]').count()==2)
             await mov(pg,'Entrada',10000,'Sueldo')
             await mov(pg,'Salida',1200.50,'Despensa',cat='Comida')
