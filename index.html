@@ -391,18 +391,18 @@ function rowProx(x){return `<div class="row" style="cursor:default"><span class=
 
 function vInicio(){
   const k=hoy().slice(0,7),{e,s}=totMes(k),neto=e-s;
-  let disp=0,deuda=0,invt=0;for(const c of S.cuentas){const v=saldo(c.id);if(c.tipo==='credito'||c.tipo==='prestamo')deuda+=Math.max(0,-v);else if(c.tipo==='inversion')invt+=v;else disp+=v}
+  let disp=0,deuda=0,invt=0,efe=0;for(const c of S.cuentas){const v=saldo(c.id);if(c.tipo==='credito'||c.tipo==='prestamo')deuda+=Math.max(0,-v);else if(c.tipo==='inversion')invt+=v;else if(c.tipo==='efectivo')efe+=v;else disp+=v}
+  const bancos=disp+invt,patri=disp+efe+invt-deuda;
   const prox=proximos(30),porPagar=prox.filter(x=>!x.entrada).reduce((a,x)=>a+x.monto,0);
   const tp=S.tareas.filter(t=>t.estado!=='hecha').map(t=>({t,c:costo(t)})).filter(x=>x.c.pend>0).sort((a,b)=>b.c.pend-a.c.pend);
   const pend=tp.reduce((a,x)=>a+x.c.pend,0);
-  const title=!S.movimientos.some(m=>String(m.fecha).slice(0,7)===k)?'Aún no registras movimientos este mes':neto>=0?`Te quedan ${money(neto)} de lo que entró este mes`:`Este mes has gastado ${money(-neto)} más de lo que entró`;
   const meses=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const kk=d.getFullYear()+'-'+pad(d.getMonth()+1);meses.push({kk,l:MES[d.getMonth()],...totMes(kk)})}
   const mx=Math.max(1,...meses.map(m=>Math.max(m.e,m.s)));
   const pres=S.presupuestos.map(p=>({p,g:gastoCat(p.categoriaId,k),m:num(p.monto)})).filter(x=>x.m>0);
   const venc=prox.filter(x=>x.d<=0&&!x.entrada);
-  let h=(venc.length?`<div class="alert" role="status"><span><b>${venc.length} pago${venc.length>1?'s':''} ${venc.some(x=>x.d<0)?'vencido':'para hoy'}${venc.length>1&&venc.some(x=>x.d<0)?'s':''}:</b> ${venc.map(x=>esc(x.nombre)).join(', ')}</span><button class="btn sm pri" data-a="irProx">Ver</button></div>`:'')+`<section><p class="kick">${esc(mesNom(k).replace(/^./,c=>c.toUpperCase()))}</p><h1 class="h1s">${esc(title)}</h1>
-  <div class="hero"><span class="hl">Patrimonio neto</span><b class="hv">${money(disp+invt-deuda)}</b>${S.inventario.some(x=>x.estado!=='baja')?`<span class="hs">+ ${money(S.inventario.filter(x=>x.estado!=='baja').reduce((a,x)=>a+invVal(x),0))} en bienes</span>`:''}
-   <div class="hrow"><div><span>Disponible</span><b>${money(disp)}</b></div><div><span>Deudas</span><b>${money(deuda)}</b></div><div><span>Invertido</span><b>${money(invt)}</b></div></div></div>
+  let h=(venc.length?`<div class="alert" role="status"><span><b>${venc.length} pago${venc.length>1?'s':''} ${venc.some(x=>x.d<0)?'vencido':'para hoy'}${venc.length>1&&venc.some(x=>x.d<0)?'s':''}:</b> ${venc.map(x=>esc(x.nombre)).join(', ')}</span><button class="btn sm pri" data-a="irProx">Ver</button></div>`:'')+`<section><p class="kick">${esc(mesNom(k).replace(/^./,c=>c.toUpperCase()))}</p>
+  <div class="hero"><span class="hl">Gastado en ${esc(MESL[+k.slice(5)-1])}</span><b class="hv">${money(s)}</b><span class="hs">Entró ${money(e)} · ${neto>=0?'te quedan '+money(neto):'gastaste '+money(-neto)+' de más'}</span>
+   <div class="hrow"><div><span>Disponible</span><b>${money(bancos)}</b></div><div><span>Deudas</span><b>${money(deuda)}</b></div><div><span>Patrimonio neto</span><b>${money(patri)}</b></div></div></div>
   <div class="figs"><div><span>Por pagar en 30 días</span><b>${money(porPagar)}</b></div><div><span>Por gastar en tareas</span><b>${money(pend)}</b></div></div></section>`;
   const st=[S.cuentas.length,S.categorias.length,S.programados.length];
   if(st.some(x=>!x)){const ok='<span class="pill hecha">Listo</span>';h+=`<section class="sec"><div class="pan"><h3>Empieza en tres pasos</h3><ol class="steps">
