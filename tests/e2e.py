@@ -65,8 +65,17 @@ async def main():
             await pg.click('[data-a=comprarArt]'); await W(pg); await pg.click('#sOk'); await W(pg)
             await nav(pg,'inventario'); ok('Compra almacenable entra al inventario', 'Taladro' in await pg.inner_text('#main'))
             ok('Saldo baja por la compra', abs(await saldo(pg,'Mercado Pago')-(8299.5-1-900))<.01)
+            # proceso se completa solo
+            await nav(pg,'procesos'); await nav(pg,'procesos'); await pg.click('text=Nuevo proceso'); await W(pg); await pg.fill('#f_nombre','Ropa'); await pg.click('#sOk'); await W(pg)
+            for tt in ['Comprar hilo','Coser pantalón']:
+                await pg.click('text=Nueva tarea'); await W(pg); await pg.fill('#f_titulo',tt); await pg.click('#sOk'); await W(pg); await pg.click('[data-a=backTarea]'); await W(pg)
+            for i in range(2):
+                await pg.click('[data-a=toggleHecha][aria-pressed=false] >> nth=0'); await W(pg)
+            ok('Proceso se completa al terminar todas sus tareas', 'Proceso terminado' in await pg.inner_text('#main'))
+            await pg.click('[data-a=fe][data-id=todas]'); await W(pg); await pg.click('[data-a=toggleHecha] >> nth=0'); await W(pg)
+            ok('Proceso se reabre si una tarea vuelve a pendiente', 'Proceso terminado' not in await pg.inner_text('#main'))
             # préstamo: capital vs intereses
-            await pg.click('[data-a=cat][data-id=prestamos]'); await W(pg); await pg.click('[data-a=editPrest]'); await W(pg)
+            await nav(pg,'catalogos'); await pg.click('[data-a=cat][data-id=prestamos]'); await W(pg); await pg.click('[data-a=editPrest]'); await W(pg)
             await pg.fill('#f_nombre','Préstamo DiDi'); await pg.fill('#f_monto','1200'); await pg.fill('#f_pago','120'); await pg.fill('#f_plazo','12'); await pg.click('#sOk'); await W(pg,400)
             await pg.click('[data-a=editPrest][data-id]'); await W(pg); await pg.click('#sheet [data-a=pagarPrest]'); await W(pg,400); await pg.click('#sOk'); await W(pg)
             ok('Cuota: deuda DiDi = 1500 + 1200 − 100 de capital', abs(await saldo(pg,'DiDi Card')-2600)<.01)
