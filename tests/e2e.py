@@ -83,6 +83,8 @@ async def main():
             for i in range(2):
                 await pg.click('[data-a=toggleHecha][aria-pressed=false] >> nth=0'); await W(pg)
             ok('Proceso se completa al terminar todas sus tareas', 'Proceso terminado' in await pg.inner_text('#main'))
+            await pg.click('[data-a=fe][data-id=todas]'); await W(pg); await pg.click('[data-a=openTarea] >> nth=0'); await W(pg); await pg.click('[data-a=editTarea][data-id]'); await W(pg)
+            ok('Tarea hecha no se puede eliminar', await pg.locator('#sheet [data-a=sheetDel]').count()==0); await pg.click('#sheet [data-a=close] >> nth=0'); await W(pg); await pg.click('[data-a=backTarea]'); await W(pg)
             await pg.click('[data-a=fe][data-id=todas]'); await W(pg); await pg.click('[data-a=toggleHecha] >> nth=0'); await W(pg)
             ok('Proceso se reabre si una tarea vuelve a pendiente', 'Proceso terminado' not in await pg.inner_text('#main'))
             # préstamo: capital vs intereses
