@@ -11,11 +11,15 @@ def money(s): return float(re.sub(r'[^0-9.\-]','',s.replace('−','-')) or 0)
 async def W(pg,t=250): await pg.wait_for_timeout(t)
 async def nav(pg,v):
     await pg.click('#burger'); await W(pg,300)
-    if v=='catalogos':
-        if await pg.get_attribute('#catBtn','aria-expanded')!='true': await pg.click('#catBtn'); await W(pg,150)
-        await pg.click('#drawer [data-a=navCat][data-id=cuentas]')
+    g={'procesos':'proc','prestamos':'proc','inventario':'cons','movimientos':'cons','catalogos':'cat'}.get(v)
+    if g and await pg.get_attribute(f'#g_{g}','aria-expanded')!='true': await pg.click(f'#g_{g}'); await W(pg,150)
+    if v=='catalogos': await pg.click('#drawer [data-a=navCat][data-id=cuentas]')
     else: await pg.click(f'#drawer [data-a=nav][data-id={v}]')
     await W(pg)
+async def cat(pg,k):
+    await pg.click('#burger'); await W(pg,300)
+    if await pg.get_attribute('#g_cat','aria-expanded')!='true': await pg.click('#g_cat'); await W(pg,150)
+    await pg.click(f'#drawer [data-a=navCat][data-id={k}]'); await W(pg)
 async def mov(pg,tipo,monto,concepto='',cuenta=None,destino=None,cat=None):
     await pg.click('[data-a=nuevoMov]'); await W(pg)
     await pg.click(f'#sheet label:has-text("{tipo}")')
@@ -26,7 +30,7 @@ async def mov(pg,tipo,monto,concepto='',cuenta=None,destino=None,cat=None):
     if cat: await pg.select_option('#f_categoriaId',label=cat)
     await pg.click('#sOk'); await W(pg)
 async def saldo(pg,nombre):
-    await nav(pg,'catalogos'); await pg.click('[data-a=cat][data-id=cuentas]'); await W(pg,150)
+    await cat(pg,'cuentas')
     return money(await pg.locator(f'#main .row:has-text("{nombre}") .amt').first.inner_text())
 
 async def main():
@@ -43,9 +47,9 @@ async def main():
             ok('Arranca guardando en el teléfono', 'Guardado' in await pg.inner_text('#estado'))
             ok('Service worker registrado', await pg.evaluate("navigator.serviceWorker.getRegistration().then(r=>!!r)"))
             # cuentas y saldos
-            await nav(pg,'catalogos'); await pg.click('[data-a=sugCuentas]'); await W(pg); await pg.click('[data-a=cat][data-id=categorias]'); await W(pg); await pg.click('[data-a=sugCats]'); await W(pg); await nav(pg,'inicio')
+            await nav(pg,'catalogos'); await pg.click('[data-a=sugCuentas]'); await W(pg); await cat(pg,'categorias'); await W(pg); await pg.click('[data-a=sugCats]'); await W(pg); await nav(pg,'inicio')
             ok('Inicio sin pasos iniciales ni botón de nueva cuenta', await pg.locator('#main .steps').count()==0 and await pg.locator('#main [data-a=editCuenta]:not([data-id])').count()==0)
-            ok('Sin barra inferior; menú hamburguesa con secciones', await pg.locator('nav.nav').count()==0 and await pg.locator('#drawer [data-a=nav]').count()==4 and await pg.locator('#drawer [data-a=navCat]').count()==10)
+            ok('Sin barra inferior; menú hamburguesa con secciones', await pg.locator('nav.nav').count()==0 and await pg.locator('#drawer [data-a=nav]').count()==5 and await pg.locator('#drawer [data-a=navCat]').count()==9)
             ok('Carrusel de cuentas con navegación', await pg.locator('#accCar > button').count()==2 and await pg.locator('[data-a=accMove]').count()==2)
             await mov(pg,'Entrada',10000,'Sueldo')
             await mov(pg,'Salida',1200.50,'Despensa',cat='Comida')
@@ -82,7 +86,7 @@ async def main():
             await pg.click('[data-a=fe][data-id=todas]'); await W(pg); await pg.click('[data-a=toggleHecha] >> nth=0'); await W(pg)
             ok('Proceso se reabre si una tarea vuelve a pendiente', 'Proceso terminado' not in await pg.inner_text('#main'))
             # préstamo: capital vs intereses
-            await nav(pg,'catalogos'); await pg.click('[data-a=cat][data-id=prestamos]'); await W(pg); await pg.click('[data-a=editPrest]'); await W(pg)
+            await nav(pg,'prestamos'); await W(pg); await pg.click('[data-a=editPrest]'); await W(pg)
             await pg.fill('#f_nombre','Préstamo DiDi'); await pg.fill('#f_monto','1200'); await pg.fill('#f_pago','120'); await pg.fill('#f_plazo','12'); await pg.click('#sOk'); await W(pg,400)
             await pg.click('[data-a=editPrest][data-id]'); await W(pg); await pg.click('#sheet [data-a=pagarPrest]'); await W(pg,400); await pg.click('#sOk'); await W(pg)
             ok('Cuota: deuda DiDi = 1500 + 1200 − 100 de capital', abs(await saldo(pg,'DiDi Card')-2600)<.01)
@@ -91,7 +95,7 @@ async def main():
             await pg.click('[data-a=valorInv]'); await W(pg,400); await pg.fill('#f_valor','5300'); await pg.click('#sOk'); await W(pg)
             ok('Valor de GBM actualizado', abs(await saldo(pg,'GBM')-5300)<.01)
             # fiscal
-            await pg.click('[data-a=cat][data-id=fiscal]'); await W(pg); await pg.click('[data-a=editFiscal]'); await W(pg)
+            await cat(pg,'fiscal'); await W(pg); await pg.click('[data-a=editFiscal]'); await W(pg)
             await pg.fill('#f_nombre','Prueba'); await pg.fill('#f_rfc','MAL'); await pg.fill('#f_cp','37000'); await pg.click('#sOk'); await W(pg)
             ok('RFC inválido se rechaza', await pg.is_visible('#sheet.on'))
             await pg.fill('#f_rfc','BAPS000101AB1'); await pg.click('#sOk'); await W(pg)
@@ -100,7 +104,7 @@ async def main():
             mp=await saldo(pg,'Mercado Pago'); await pg.reload(); await W(pg,900)
             ok('Datos persisten al recargar', abs(await saldo(pg,'Mercado Pago')-mp)<.01)
             # PIN
-            await pg.click('[data-a=cat][data-id=ajustes]'); await W(pg); await pg.click('[data-a=pin]'); await W(pg)
+            await cat(pg,'ajustes'); await W(pg); await pg.click('[data-a=pin]'); await W(pg)
             await pg.fill('#f_p1','2580'); await pg.fill('#f_p2','2580'); await pg.click('#sOk'); await W(pg)
             pg2=await ctx.new_page(); await pg2.goto(URL); await W(pg2,900)
             locked=await pg2.is_visible('#lock.on')
@@ -113,12 +117,12 @@ async def main():
             ok('Abre sin internet', 'Bolsillo' in await pg2.title() and await pg2.locator('#main').count()==1)
             await ctx.set_offline(False); await pg2.close()
             # respaldo → restaurar en otro teléfono
-            await pg.click('[data-a=cat][data-id=ajustes]'); await W(pg)
+            await cat(pg,'ajustes'); await W(pg)
             async with pg.expect_download() as dinfo: await pg.click('[data-a=exportar]')
             d=await dinfo.value; path=os.path.join(ROOT,'tests','respaldo.json'); await d.save_as(path)
             data=json.load(open(path)); n=sum(len(v) for v in data['datos'].values())
             ctx2=await b.new_context(viewport={'width':390,'height':844}); await ctx2.route(re.compile(r'fonts\.g'),lambda r:r.abort())
-            p3=await ctx2.new_page(); await p3.goto(URL); await W(p3,800); await nav(p3,'catalogos'); await p3.click('[data-a=cat][data-id=ajustes]'); await W(p3)
+            p3=await ctx2.new_page(); await p3.goto(URL); await W(p3,800); await nav(p3,'catalogos'); await cat(p3,'ajustes'); await W(p3)
             await p3.set_input_files('#impIn',path); await W(p3,400); await p3.click('#sOk'); await W(p3,3000)
             ok('Respaldo restaurado en otro dispositivo', abs(await saldo(p3,'Mercado Pago')-mp)<.01, n)
             os.remove(path); await ctx2.close()

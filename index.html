@@ -60,11 +60,12 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 24px}
   <div class="dhead"><span class="tab">Bolsillo</span><button class="x" data-a="menuClose" aria-label="Cerrar menú">×</button></div>
   <nav>
     <button class="ditem" data-a="nav" data-id="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span><span class="dbadge" id="bdg" hidden></span></button>
-    <button class="ditem" data-a="nav" data-id="procesos"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/></svg><span>Planificación</span><span class="dbadge" id="bdgP" hidden></span></button>
-    <button class="ditem" data-a="nav" data-id="inventario"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><span>Inventario</span></button>
-    <button class="ditem" data-a="nav" data-id="movimientos"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span>Historial</span></button>
-    <button class="ditem dgrp" id="catBtn" data-a="catToggle" aria-expanded="false" aria-controls="dcats"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Catálogos</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <ul class="dcats" id="dcats" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="categorias">Categorías de gastos</button></li><li><button class="dcat" data-a="navCat" data-id="fuentes">Fuentes de ingresos</button></li><li><button class="dcat" data-a="navCat" data-id="prestamos">Préstamos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Tiendas</button></li><li><button class="dcat" data-a="navCat" data-id="presupuestos">Presupuestos</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
+    <button class="ditem dgrp" id="g_proc" data-a="grpToggle" data-id="proc" aria-expanded="false" aria-controls="l_proc"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/></svg><span>Procesos</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <ul class="dcats" id="l_proc" hidden><li><button class="dcat" data-a="nav" data-id="procesos">Planificación <span class="dbadge" id="bdgP" hidden></span></button></li><li><button class="dcat" data-a="nav" data-id="prestamos">Préstamos</button></li></ul>
+    <button class="ditem dgrp" id="g_cons" data-a="grpToggle" data-id="cons" aria-expanded="false" aria-controls="l_cons"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Consultas</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <ul class="dcats" id="l_cons" hidden><li><button class="dcat" data-a="nav" data-id="inventario">Inventarios</button></li><li><button class="dcat" data-a="nav" data-id="movimientos">Historial</button></li></ul>
+    <button class="ditem dgrp" id="g_cat" data-a="grpToggle" data-id="cat" aria-expanded="false" aria-controls="l_cat"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Catálogos</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="categorias">Categorías de gastos</button></li><li><button class="dcat" data-a="navCat" data-id="fuentes">Fuentes de ingresos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Tiendas</button></li><li><button class="dcat" data-a="navCat" data-id="presupuestos">Presupuestos</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
   </nav>
 </aside>
 
@@ -311,11 +312,11 @@ body{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
 .dcats{display:grid;gap:2px;list-style:none;margin:2px 0 6px;padding:0 0 0 12px;border-left:2px solid var(--line);margin-left:22px}
 .dcats[hidden]{display:none}
 .dcat::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--mut);margin-right:12px;vertical-align:middle}
-.dcat[aria-current=true]::before{background:var(--pri)}
+.dcat[aria-current=page]::before,.dcat[aria-current=true]::before{background:var(--pri)}
 .chev{width:18px!important;height:18px!important;transition:transform .2s;margin-left:auto}.dgrp[aria-expanded=true] .chev{transform:rotate(90deg)}
 .dgrp.act{color:var(--pri)}.dgrp.act svg{color:var(--pri)}
 .dcat{width:100%;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:500 15px/1 Inter,sans-serif;text-align:left;cursor:pointer}
-.dcat[aria-current=true]{color:var(--pri);background:var(--pri-soft)}
+.dcat[aria-current=page],.dcat[aria-current=true]{color:var(--pri);background:var(--pri-soft)}
 .ditem:focus-visible,.dcat:focus-visible,.burger:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}
 .toast{bottom:calc(24px + env(safe-area-inset-bottom))!important}.sheet.on~.toast{bottom:auto!important}
 .grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
@@ -546,10 +547,12 @@ function vMovs(){
     h+=`<button class="row" data-a="editMov" data-id="${esc(m.id)}"><span class="grow"><span class="t">${esc(m.concepto||(m.tipo==='transferencia'?'Transferencia':m.tipo==='entrada'?'Entrada':'Salida'))}</span><span class="s">${sub}</span></span><span class="amt ${m.tipo==='entrada'?'pos':m.tipo==='salida'?'neg':m.tipo==='rendimiento'?(num(m.monto)<0?'neg':'pos'):''}">${m.tipo==='entrada'||(m.tipo==='rendimiento'&&num(m.monto)>=0)?'+':m.tipo==='salida'?'−':''}${money(m.monto)}</span></button>`}
   return h+(open?'</div>':'')+'</div></section>'}
 
-function vCatalogos(){
-  const T={cuentas:'Cuentas',programados:'Pagos programados',conceptos:'Conceptos',categorias:'Categorías de gastos',fuentes:'Fuentes de ingresos',prestamos:'Préstamos',tiendas:'Tiendas',presupuestos:'Presupuestos',fiscal:'Datos fiscales',ajustes:'Ajustes'};
-  let h=`<section><p class="kick">Catálogos</p><h1>${esc(T[ui.cat])}</h1></section><section class="sec"><div class="chips" role="group" aria-label="Catálogo">${Object.entries(T).map(([k,l])=>`<button class="chip" data-a="cat" data-id="${k}" aria-pressed="${ui.cat===k}">${l}</button>`).join('')}</div>`;
-  const c=ui.cat,k=hoy().slice(0,7);
+function vPrestamos(){return vCatalogos('prestamos')}
+function vCatalogos(solo){
+  const T={cuentas:'Cuentas',programados:'Pagos programados',conceptos:'Conceptos',categorias:'Categorías de gastos',fuentes:'Fuentes de ingresos',tiendas:'Tiendas',presupuestos:'Presupuestos',fiscal:'Datos fiscales',ajustes:'Ajustes'};
+  if(!solo&&!T[ui.cat])ui.cat='cuentas';
+  let h=solo?`<section><p class="kick">Procesos</p><h1>Préstamos</h1></section><section class="sec">`:`<section><p class="kick">Catálogos</p><h1>${esc(T[ui.cat])}</h1></section><section class="sec">`;
+  const c=solo||ui.cat,k=hoy().slice(0,7);
   if(c==='cuentas'){h+=`<div class="acts sug" style="margin:0 0 12px"><button class="btn pri" data-a="editCuenta">Nueva cuenta</button>${!S.cuentas.some(x=>/mercado/i.test(x.nombre))?'<button class="chip" data-a="sugCuentas">+ Mercado Pago y DiDi Card</button>':''}${!S.cuentas.some(x=>/gbm/i.test(x.nombre))?'<button class="chip" data-a="sugGbm">+ GBM</button>':''}</div>`;
     h+=S.cuentas.length?`<div class="list">${S.cuentas.map(x=>{const v=saldo(x.id),ms=x.tipo==='credito'?msiDe(x.id):[];return `<button class="row" data-a="editCuenta" data-id="${esc(x.id)}">${dotC(x)}<span class="grow"><span class="t">${esc(x.nombre)}</span><span class="s">${esc(TIPOS[x.tipo]||'')}${x.tipo==='credito'&&num(x.limite)?` · límite ${money(x.limite)}`:''}${ms.length?` · ${ms.length} compra(s) a MSI, ${money(ms.reduce((a,m)=>a+m.mens,0))}/mes`:''}</span></span><span class="amt ${v<0?'neg':''}">${x.tipo==='credito'||x.tipo==='prestamo'?'Debes '+money(Math.max(0,-v)):money(v)}</span>${x.tipo==='inversion'?`<span class="btn sm ghost" role="button" tabindex="0" data-a="valorInv" data-id="${esc(x.id)}">Actualizar valor</span>`:''}</button>`}).join('')}</div><p class="hint" style="margin-top:12px">Las tarjetas viven dentro de su cuenta: gasta con “Salida” desde la cuenta; pagar la tarjeta es una “Transferencia” de tu débito a la cuenta de crédito, así no se cuenta doble.</p>`:`<p class="empty">Sin cuentas todavía.</p>`}
   else if(c==='programados'){const ps=[...S.programados].sort((a,b)=>String(a.proximaFecha||'9').localeCompare(String(b.proximaFecha||'9')));
@@ -604,7 +607,7 @@ function vInv(){
   const q=(ui.qi||'').trim().toLowerCase();if(q)ls=ls.filter(x=>[x.nombre,x.categoria,x.ubicacion,x.notas].join(' ').toLowerCase().includes(q));
   ls.sort((a,b)=>invVal(b)-invVal(a));
   const porCat={};act.forEach(x=>{const c=x.categoria||'Otros';porCat[c]=(porCat[c]||0)+invVal(x)});const pc=Object.entries(porCat).sort((a,b)=>b[1]-a[1]),pm=Math.max(1,...pc.map(x=>x[1]));
-  let h=`<section><p class="kick">Inventario</p><h1>${act.length?`Tienes ${money(tot)} en bienes`:'Registra lo que tienes'}</h1><p class="lead">${act.length?`${act.length} artículo(s), ${pzs} pieza(s), valuados a lo que costaron.`:'Moto, computadora, herramientas… Todo lo que compras y se queda contigo.'}</p>
+  let h=`<section><p class="kick">Inventarios</p><h1>${act.length?`Tienes ${money(tot)} en bienes`:'Registra lo que tienes'}</h1><p class="lead">${act.length?`${act.length} artículo(s), ${pzs} pieza(s), valuados a lo que costaron.`:'Moto, computadora, herramientas… Todo lo que compras y se queda contigo.'}</p>
    <div class="acts"><button class="btn pri" data-a="editInv">Dar de alta</button></div></section>`;
   if(pc.length>1)h+=`<section class="sec"><div class="bars">${pc.map(([c,v])=>`<div class="bar" style="grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 88px"><span>${esc(c)}</span><span class="b" title="${esc(c)}: ${money(v)}"><i style="width:${(v/pm*100).toFixed(1)}%;background:var(--pri)"></i></span><span class="vv">${money(v)}</span></div>`).join('')}</div></section>`;
   h+=`<section class="sec"><div class="chips" role="group" aria-label="Filtrar">${[['','Todo'],...cats.map(c=>[c,c]),['baja','Dados de baja']].map(([k,l])=>`<button class="chip" data-a="fi" data-id="${esc(k)}" aria-pressed="${ui.fi===k}">${esc(l)}</button>`).join('')}</div>
@@ -633,11 +636,11 @@ function formInv(id){const x=by('inventario',id)||{cantidad:1,fecha:hoy(),catego
 let raf=0;
 function render(){if(raf)return;raf=requestAnimationFrame(draw)}
 function draw(){raf=0;if(!booted)return;calcSaldos();
-  const V={inicio:vInicio,procesos:vProcesos,inventario:vInv,movimientos:vMovs,catalogos:vCatalogos};
+  const V={inicio:vInicio,procesos:vProcesos,prestamos:vPrestamos,inventario:vInv,movimientos:vMovs,catalogos:()=>vCatalogos()};
   const ae=document.activeElement,aid=ae&&ae.id&&$('#main').contains(ae)?ae.id:null,sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
   const y=window.scrollY,keep=draw.lastV===ui.v+ui.p+ui.t+ui.cat;
   $('#main').innerHTML=(V[ui.v]||vInicio)();if(keep)window.scrollTo(0,y);else window.scrollTo(0,0);draw.lastV=ui.v+ui.p+ui.t+ui.cat;
-  document.querySelectorAll('#drawer [data-a=nav]').forEach(b=>b.dataset.id===ui.v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#catBtn').classList.toggle('act',ui.v==='catalogos');document.querySelectorAll('#drawer [data-a=navCat]').forEach(b=>ui.v==='catalogos'&&b.dataset.id===ui.cat?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+  document.querySelectorAll('#drawer [data-a=nav]').forEach(b=>b.dataset.id===ui.v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));['proc','cons','cat'].forEach(g=>$('#g_'+g).classList.toggle('act',grpDe(ui.v)===g));document.querySelectorAll('#drawer [data-a=navCat]').forEach(b=>ui.v==='catalogos'&&b.dataset.id===ui.cat?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
   bindView();if(aid){const el=document.getElementById(aid);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(...sel)}catch(e){}}}
   const nv=proximos(0).filter(x=>!x.entrada).length,bd=$('#bdg');bd.hidden=!nv;bd.textContent=nv;const np=todasAlertas().filter(x=>SEV[x.k]>=2).length,bp=$('#bdgP');bp.hidden=!np;bp.textContent=np;const bm=$('#bdgM');bm.hidden=!(nv+np);bm.textContent=nv+np}
 function bindView(){
@@ -665,6 +668,7 @@ function openSheet(title,body,onSubmit,{ok='Guardar',onDel=null,after=null,extra
     const b=$('#sOk');if(b)b.disabled=true;try{const r=await sheetFn?.(v);if(r!==false)closeSheet()}catch(e){console.error(e);toast(errMsg(e))}finally{if(b)b.disabled=false}};
   after?.(sh);setTimeout(()=>sh.querySelector('input:not([type=hidden]),select,textarea')?.focus({preventScroll:true}),230)}
 let askR=null;
+const grpDe=v=>({procesos:'proc',prestamos:'proc',inventario:'cons',movimientos:'cons',catalogos:'cat'})[v]||'';
 function closeMenu(){const d=$('#drawer');if(!d.classList.contains('on'))return;d.classList.remove('on');d.setAttribute('aria-hidden','true');$('#dveil').classList.remove('on');$('#burger').setAttribute('aria-expanded','false')}
 function closeSheet(){$('#sheet').classList.remove('on');$('#veil').classList.remove('on');sheetFn=sheetDel=null;if(askR){const r=askR;askR=null;r(false)}}
 function ask(text,ok='Eliminar'){if(askR){askR(false);askR=null}return new Promise(r=>{openSheet('¿Seguro?',`<p style="margin:0 0 16px">${esc(text)}</p>`,()=>{const f=askR;askR=null;f?.(true)},{ok});askR=r})}
@@ -985,9 +989,9 @@ addEventListener('keydown',e=>{if(!$('#lock').classList.contains('on'))return;if
 
 /* ---------- acciones ---------- */
 const A={
-  menu:()=>{if(ui.v==='catalogos'){$('#catBtn').setAttribute('aria-expanded','true');$('#dcats').hidden=false}const d=$('#drawer');d.classList.add('on');d.setAttribute('aria-hidden','false');$('#dveil').classList.add('on');$('#burger').setAttribute('aria-expanded','true');setTimeout(()=>d.querySelector('[aria-current]')?.focus?.({preventScroll:true}),200)},
+  menu:()=>{const g=grpDe(ui.v);if(g){$('#g_'+g).setAttribute('aria-expanded','true');$('#l_'+g).hidden=false}const d=$('#drawer');d.classList.add('on');d.setAttribute('aria-hidden','false');$('#dveil').classList.add('on');$('#burger').setAttribute('aria-expanded','true');setTimeout(()=>d.querySelector('[aria-current]')?.focus?.({preventScroll:true}),200)},
   menuClose:()=>closeMenu(),
-  catToggle:()=>{const b=$('#catBtn'),l=$('#dcats'),o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);l.hidden=!o},
+  grpToggle:g=>{const b=$('#g_'+g),l=$('#l_'+g),o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);l.hidden=!o},
   navCat:id=>{closeMenu();ui.v='catalogos';ui.cat=id;render()},
   nav:id=>{closeMenu();if(ui.v===id&&id==='procesos'){ui.p=null;ui.t=null}ui.v=id;render()},
   back:()=>{ui.p=null;ui.t=null;render()},
