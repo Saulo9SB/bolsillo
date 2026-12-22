@@ -56,7 +56,7 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 24px}
     <button class="ditem dgrp" id="g_cons" data-a="grpToggle" data-id="cons" aria-expanded="false" aria-controls="l_cons"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Consultas</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <ul class="dcats" id="l_cons" hidden><li><button class="dcat" data-a="nav" data-id="inventario">Inventarios</button></li><li><button class="dcat" data-a="nav" data-id="movimientos">Historial</button></li></ul>
     <button class="ditem dgrp" id="g_cat" data-a="grpToggle" data-id="cat" aria-expanded="false" aria-controls="l_cat"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Catálogos</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="categorias">Categorías de gastos</button></li><li><button class="dcat" data-a="navCat" data-id="fuentes">Fuentes de ingresos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Tiendas</button></li><li><button class="dcat" data-a="navCat" data-id="presupuestos">Presupuestos</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
+    <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos Programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="categorias">Categorías de Gastos</button></li><li><button class="dcat" data-a="navCat" data-id="fuentes">Fuentes de Ingresos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Tiendas</button></li><li><button class="dcat" data-a="navCat" data-id="presupuestos">Presupuestos</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos Fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
   </nav>
 </aside>
 
@@ -540,7 +540,7 @@ function vMovs(){
 
 function vPrestamos(){return vCatalogos('prestamos')}
 function vCatalogos(solo){
-  const T={cuentas:'Cuentas',programados:'Pagos programados',conceptos:'Conceptos',categorias:'Categorías de gastos',fuentes:'Fuentes de ingresos',tiendas:'Tiendas',presupuestos:'Presupuestos',fiscal:'Datos fiscales',ajustes:'Ajustes'};
+  const T={cuentas:'Cuentas',programados:'Pagos Programados',conceptos:'Conceptos',categorias:'Categorías de Gastos',fuentes:'Fuentes de Ingresos',tiendas:'Tiendas',presupuestos:'Presupuestos',fiscal:'Datos Fiscales',ajustes:'Ajustes'};
   if(!solo&&!T[ui.cat])ui.cat='cuentas';
   let h=solo?`<section><p class="kick">Procesos</p><h1>Préstamos</h1></section><section class="sec">`:`<section><p class="kick">Catálogos</p><h1>${esc(T[ui.cat])}</h1></section><section class="sec">`;
   const c=solo||ui.cat,k=hoy().slice(0,7);
