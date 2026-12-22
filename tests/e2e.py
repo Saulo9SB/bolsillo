@@ -20,6 +20,15 @@ async def cat(pg,k):
     await pg.click('#burger'); await W(pg,300)
     if await pg.get_attribute('#g_cat','aria-expanded')!='true': await pg.click('#g_cat'); await W(pg,150)
     await pg.click(f'#drawer [data-a=navCat][data-id={k}]'); await W(pg)
+async def cuenta(pg,nombre,tipo,saldo=None,deuda=None,limite=None):
+    await cat(pg,'cuentas'); await pg.click('#main [data-a=editCuenta]:not([data-id])'); await W(pg)
+    await pg.fill('#f_nombre',nombre); await pg.select_option('#f_tipo',tipo); await W(pg,100)
+    if saldo is not None: await pg.fill('#f_saldoInicial',saldo)
+    if deuda is not None: await pg.fill('#f_deuda',deuda)
+    if limite is not None: await pg.fill('#f_limite',limite)
+    await pg.click('#sOk'); await W(pg)
+async def categoria(pg,nombre):
+    await cat(pg,'categorias'); await pg.click('#main [data-a=editSimple]'); await W(pg); await pg.fill('#f_nombre',nombre); await pg.click('#sOk'); await W(pg)
 async def mov(pg,tipo,monto,concepto='',cuenta=None,destino=None,cat=None):
     await pg.click('[data-a=nuevoMov]'); await W(pg)
     await pg.click(f'#sheet label:has-text("{tipo}")')
@@ -47,13 +56,15 @@ async def main():
             ok('Arranca guardando en el teléfono', 'Guardado' in await pg.inner_text('#estado'))
             ok('Service worker registrado', await pg.evaluate("navigator.serviceWorker.getRegistration().then(r=>!!r)"))
             # cuentas y saldos
-            await nav(pg,'catalogos'); await pg.click('[data-a=sugCuentas]'); await W(pg); await cat(pg,'categorias'); await W(pg); await pg.click('[data-a=sugCats]'); await W(pg); await nav(pg,'inicio')
+            for n,tp,s,d,l in [('Mercado Pago','monedero','0',None,None),('DiDi Card','credito',None,'2000','8000')]: await cuenta(pg,n,tp,s,d,l)
+            for n in ['Comida','Transporte']: await categoria(pg,n)
+            await nav(pg,'inicio')
             ok('Inicio sin pasos iniciales ni botón de nueva cuenta', await pg.locator('#main .steps').count()==0 and await pg.locator('#main [data-a=editCuenta]:not([data-id])').count()==0)
             ok('Sin barra inferior; menú hamburguesa con secciones', await pg.locator('nav.nav').count()==0 and await pg.locator('#drawer [data-a=nav]').count()==5 and await pg.locator('#drawer [data-a=navCat]').count()==9)
             ok('Carrusel de cuentas con navegación', await pg.locator('#accCar > button').count()==2 and await pg.locator('[data-a=accMove]').count()==2)
             await mov(pg,'Entrada',10000,'Sueldo')
             await mov(pg,'Salida',1200.50,'Despensa',cat='Comida')
-            await pg.click('.acc button:has-text("DiDi")'); await W(pg); await pg.fill('#f_deuda','2000'); await pg.fill('#f_limite','8000'); await pg.click('#sOk'); await W(pg)
+            await cat(pg,'cuentas'); ok('Catálogos solo con botón Nuevo', await pg.locator('#main [data-a^=sug]').count()==0 and (await pg.inner_text('#main .btn.pri')).strip()=='Nuevo')
             await mov(pg,'Transferencia',500,'Pago DiDi',cuenta='Mercado Pago',destino='DiDi Card')
             ok('Saldo Mercado Pago = 10000 − 1200.50 − 500', abs(await saldo(pg,'Mercado Pago')-8299.5)<.01)
             ok('Deuda DiDi = 2000 − 500', abs(await saldo(pg,'DiDi Card')-1500)<.01)
@@ -93,7 +104,7 @@ async def main():
             await pg.click('[data-a=editPrest][data-id]'); await W(pg); await pg.click('#sheet [data-a=pagarPrest]'); await W(pg,400); await pg.click('#sOk'); await W(pg)
             ok('Cuota: deuda DiDi = 1500 + 1200 − 100 de capital', abs(await saldo(pg,'DiDi Card')-2600)<.01)
             # inversión
-            await pg.click('[data-a=sugGbm]'); await W(pg,600); await pg.fill('#f_saldoInicial','5000'); await pg.click('#sOk'); await W(pg)
+            await cuenta(pg,'GBM','inversion','5000'); await W(pg)
             await pg.click('[data-a=valorInv]'); await W(pg,400); await pg.fill('#f_valor','5300'); await pg.click('#sOk'); await W(pg)
             ok('Valor de GBM actualizado', abs(await saldo(pg,'GBM')-5300)<.01)
             # fiscal
