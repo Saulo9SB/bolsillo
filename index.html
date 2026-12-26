@@ -769,7 +769,7 @@ function formMov(id,pre={}){
   openSheet(id?'Editar movimiento':'Nuevo movimiento',
    `<div class="seg" style="margin-bottom:12px"><label><input type="radio" name="tipo" value="salida" ${m.tipo==='salida'?'checked':''}>Salida</label><label><input type="radio" name="tipo" value="entrada" ${m.tipo==='entrada'?'checked':''}>Entrada</label><label><input type="radio" name="tipo" value="transferencia" ${m.tipo==='transferencia'?'checked':''}>Transferencia</label></div>`+
    `<div class="two">${fM('monto','Monto',m.monto??'','required')}${fI('fecha','Fecha',m.fecha||hoy(),'date')}</div>`+
-   (id?'':chipsConc()||recientes())+fI('concepto','Concepto',m.concepto||'','text','autocomplete="off" list="dlConc" placeholder="Elige o escribe: Despensa, Gasolina…"')+`<input type="hidden" name="conceptoId" id="f_conceptoId" value="${esc(m.conceptoId||'')}"><datalist id="dlConc">${[...new Set([...S.conceptos.map(x=>x.nombre),...S.movimientos.map(x=>x.concepto)].filter(Boolean))].slice(0,80).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`+
+   fI('concepto','Concepto',m.concepto||'','text','autocomplete="off" list="dlConc" placeholder="Elige o escribe: Despensa, Gasolina…"')+`<input type="hidden" name="conceptoId" id="f_conceptoId" value="${esc(m.conceptoId||'')}"><datalist id="dlConc">${[...new Set([...S.conceptos.map(x=>x.nombre),...S.movimientos.map(x=>x.concepto)].filter(Boolean))].slice(0,80).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`+
    `<span id="lbCta"></span>`+fS('cuentaId','Cuenta',oC('cuentas'),m.cuentaId)+
    `<div id="mTr">${fS('destinoId','A la cuenta',oC('cuentas'),m.destinoId||S.cuentas.find(c=>c.id!==m.cuentaId)?.id)}</div>`+
    `<div id="mSal">${fS('categoriaId','Categoría',oC('categorias','Sin categoría'),m.categoriaId)}${fS('tiendaId','Proveedor',oC('tiendas','Sin proveedor'),m.tiendaId)}<div id="mMsi">${fS('msi','Forma de pago',msiO,m.msi||'0')}</div>
@@ -803,8 +803,8 @@ function formMov(id,pre={}){
       sh.querySelectorAll('input[name=tipo]').forEach(r=>r.onchange=u);sh.querySelector('#f_cuentaId').onchange=u;u()}})}
 function chipsConc(){if(!S.conceptos.length)return '';
   const k=hoy().slice(0,7),uso=x=>S.movimientos.filter(m=>enConc(x,m)).length;
-  const top=[...S.conceptos].sort((a,b)=>uso(b)-uso(a)||(a.nombre||'').localeCompare(b.nombre||'')).slice(0,10);
-  return `<p class="hint" style="margin:0 0 6px">Conceptos · <button type="button" class="back" style="min-height:0;padding:0;font-size:13px" data-a="verConc">ver catálogo</button></p><div class="chips">${top.map(x=>`<button type="button" class="chip" data-a="pickConc" data-id="${esc(x.id)}" aria-pressed="false">${esc(x.nombre)}</button>`).join('')}</div>`}
+  const top=[...S.conceptos].sort((a,b)=>uso(b)-uso(a)||(a.nombre||'').localeCompare(b.nombre||''));
+  return `<label class="f"><span>Conceptos</span><select id="selConc" aria-label="Elegir concepto"><option value="">Elige un concepto…</option>${top.map(x=>`<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('')}</select></label>`}
 function aplicarConc(x){const sh=$('#sheet');if(!x||!sh.classList.contains('on'))return;
   const set=(s,v)=>{const el=sh.querySelector(s);if(el&&v&&[...el.options].some(o=>o.value===v))el.value=v};
   const r=sh.querySelector(`input[name=tipo][value=${x.tipo==='entrada'?'entrada':'salida'}]`);if(r&&!r.checked){r.checked=true;r.dispatchEvent(new Event('change'))}
@@ -1131,6 +1131,7 @@ async function init(){
     for(const c of COLS)base.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({...d.data(),id:d.id}));if(c==='cuentas'&&!s.metadata?.fromCache)asegurarEfectivo();if(c==='programados'&&!s.metadata?.fromCache&&!autoHecho){autoHecho=true;setTimeout(autoProg,1500)}render()},e=>{console.warn(c,e);status('Sin conexión')});
     Promise.all([C.use('assets'),C.use('downloads')]).then(([a,d])=>{assets=a;dl=d;render()});
   }catch(e){console.error(e);clearTimeout(to);local=true;booted=true;status('Modo temporal');render()}}
+document.addEventListener('change',e=>{if(e.target?.id==='selConc'&&e.target.value)aplicarConc(by('conceptos',e.target.value))});
 function start(d){if(d?.ui)Object.assign(ui,d.ui);init()}
 window.claude?.hot?.snapshot?.(()=>({ui}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
