@@ -52,11 +52,11 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 24px}
   <nav>
     <button class="ditem" data-a="nav" data-id="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span><span class="dbadge" id="bdg" hidden></span></button>
     <button class="ditem dgrp" id="g_proc" data-a="grpToggle" data-id="proc" aria-expanded="false" aria-controls="l_proc"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/></svg><span>Planificación</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <ul class="dcats" id="l_proc" hidden><li><button class="dcat" data-a="nav" data-id="procesos">Tareas <span class="dbadge" id="bdgP" hidden></span></button></li><li><button class="dcat" data-a="nav" data-id="entradas">Entrada de Dinero</button></li><li><button class="dcat" data-a="nav" data-id="prestamos">Préstamos</button></li></ul>
+    <ul class="dcats" id="l_proc" hidden><li><button class="dcat" data-a="nav" data-id="procesos">Tareas <span class="dbadge" id="bdgP" hidden></span></button></li><li><button class="dcat" data-a="nav" data-id="entradas">Ingreso de Dinero</button></li><li><button class="dcat" data-a="nav" data-id="prestamos">Préstamos</button></li></ul>
     <button class="ditem dgrp" id="g_cons" data-a="grpToggle" data-id="cons" aria-expanded="false" aria-controls="l_cons"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Consultas</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <ul class="dcats" id="l_cons" hidden><li><button class="dcat" data-a="nav" data-id="inventario">Inventarios</button></li><li><button class="dcat" data-a="nav" data-id="movimientos">Historial</button></li><li><button class="dcat" data-a="nav" data-id="facturados">Facturados</button></li></ul>
     <button class="ditem dgrp" id="g_cat" data-a="grpToggle" data-id="cat" aria-expanded="false" aria-controls="l_cat"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Catálogos</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos Programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="categorias">Categorías de Gastos</button></li><li><button class="dcat" data-a="navCat" data-id="fuentes">Fuentes de Ingresos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Proveedores</button></li><li><button class="dcat" data-a="navCat" data-id="presupuestos">Presupuestos</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos Fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
+    <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos Programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="categorias">Categorías de Gastos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Proveedores</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos Fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
   </nav>
 </aside>
 
@@ -479,7 +479,7 @@ function vInicio(){
   const ta=todasAlertas().filter(x=>x.t&&SEV[x.k]>=1).slice(0,5);
   if(ta.length)h+=`<section class="sec"><div class="sh"><h2>Tareas que necesitan atención</h2><button class="btn sm ghost" data-a="nav" data-id="procesos">Ver tareas</button></div><div class="als">${ta.map(x=>alHtml(x)).join('')}</div></section>`;
   h+=`<section class="sec"><div class="sh"><h2>Tareas con costo pendiente</h2><span class="amt">${money(pend)}</span></div>${tp.length?`<div class="list">${tp.slice(0,8).map(x=>`<button class="row" data-a="openTarea" data-id="${esc(x.t.id)}"><span class="grow"><span class="t">${esc(x.t.titulo)}</span><span class="s">${x.t.tiendaId?esc(nom('tiendas',x.t.tiendaId))+' · ':''}${(x.t.articulos||[]).filter(a=>!a.comprado).length} artículo(s) por comprar</span></span><span class="amt">${money(x.c.pend)}</span></button>`).join('')}</div>`:`<p class="empty">Ninguna tarea tiene compras pendientes.</p>`}</section>`;
-  if(pres.length)h+=`<section class="sec"><div class="sh"><h2>Presupuestos del mes</h2></div><div class="list">${pres.map(x=>{const pct=Math.min(100,x.g/x.m*100);return `<div class="row" style="display:block;cursor:default"><div style="display:flex;justify-content:space-between;gap:8px"><span class="t">${esc(nom('categorias',x.p.categoriaId)||'Sin categoría')}</span><span class="amt ${x.g>x.m?'neg':''}">${money(x.g)} <span class="mut">de ${money(x.m)}</span></span></div><div class="meter ${mcls(x.g,x.m)}"><i style="width:${pct.toFixed(1)}%"></i></div></div>`}).join('')}</div></section>`;
+  if(0&&pres.length)h+=`<section class="sec"><div class="sh"><h2>Presupuestos del mes</h2></div><div class="list">${pres.map(x=>{const pct=Math.min(100,x.g/x.m*100);return `<div class="row" style="display:block;cursor:default"><div style="display:flex;justify-content:space-between;gap:8px"><span class="t">${esc(nom('categorias',x.p.categoriaId)||'Sin categoría')}</span><span class="amt ${x.g>x.m?'neg':''}">${money(x.g)} <span class="mut">de ${money(x.m)}</span></span></div><div class="meter ${mcls(x.g,x.m)}"><i style="width:${pct.toFixed(1)}%"></i></div></div>`}).join('')}</div></section>`;
   return h}
 
 /* ---------- alertas de procesos ---------- */
@@ -507,10 +507,10 @@ const efeId=()=>S.cuentas.find(c=>c.tipo==='efectivo')?.id||'';
 function vEntradas(){
   const k=hoy().slice(0,7),ms=S.movimientos.filter(m=>m.tipo==='entrada').sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||(b.creado||0)-(a.creado||0));
   const mes=ms.filter(m=>String(m.fecha).startsWith(k)),tot=mes.reduce((s,m)=>s+num(m.monto),0),efe=efeId(),mE=mes.filter(m=>m.cuentaId===efe).reduce((s,m)=>s+num(m.monto),0);
-  return `<section><p class="kick">Planificación</p><h1>Entrada de Dinero</h1><p class="lead">Registra el dinero que te entra y elige a qué cuenta va: efectivo, tarjeta o cualquier otra.</p>
-   <div class="acts"><button class="btn pri" data-a="nuevaEntrada">Nueva entrada</button></div>
+  return `<section><p class="kick">Planificación</p><h1>Ingreso de Dinero</h1><p class="lead">Registra el dinero que te entra y elige a qué cuenta va: efectivo, tarjeta o cualquier otra.</p>
+   <div class="acts"><button class="btn pri" data-a="nuevaEntrada">Nuevo ingreso</button></div>
    <div class="trio" style="margin-top:16px"><div><b class="pos">${money(tot)}</b><span>Entró en ${MES[+k.slice(5)-1]}</span></div><div><b class="pos">${money(mE)}</b><span>A efectivo</span></div><div><b>${money(efe?saldo(efe):0)}</b><span>Efectivo hoy</span></div></div></section>
-   <section class="sec"><div class="sh"><h2>Últimas entradas</h2></div>${ms.length?`<div class="list">${ms.slice(0,40).map(m=>`<button class="row" data-a="editMov" data-id="${esc(m.id)}"><span class="grow"><span class="t">${esc(m.concepto||nom('fuentes',m.fuenteId)||'Entrada')}</span><span class="s">${esc(fCorta(m.fecha))} · ${esc(nom('cuentas',m.cuentaId)||'sin cuenta')}${m.fuenteId&&nom('fuentes',m.fuenteId)?' · '+esc(nom('fuentes',m.fuenteId)):''}</span></span><span class="amt pos">+${money(m.monto)}</span></button>`).join('')}</div>`:`<p class="empty">Aún no registras entradas. Toca “Nueva entrada”.</p>`}</section>`}
+   <section class="sec"><div class="sh"><h2>Últimos ingresos</h2></div>${ms.length?`<div class="list">${ms.slice(0,40).map(m=>`<button class="row" data-a="editMov" data-id="${esc(m.id)}"><span class="grow"><span class="t">${esc(m.concepto||nom('fuentes',m.fuenteId)||'Entrada')}</span><span class="s">${esc(fCorta(m.fecha))} · ${esc(nom('cuentas',m.cuentaId)||'sin cuenta')}${m.fuenteId&&nom('fuentes',m.fuenteId)?' · '+esc(nom('fuentes',m.fuenteId)):''}</span></span><span class="amt pos">+${money(m.monto)}</span></button>`).join('')}</div>`:`<p class="empty">Aún no registras ingresos. Toca “Nuevo ingreso”.</p>`}</section>`}
 async function asegurarEfectivo(){if(efeOk||S.cuentas.some(c=>c.tipo==='efectivo'))return efeOk=true;efeOk=true;try{await put('cuentas',{nombre:'Efectivo',tipo:'efectivo',color:'#00a650',saldoInicial:0,creado:Date.now()})}catch(e){efeOk=false}}
 let efeOk=false;
 function vFacturados(){
@@ -575,7 +575,7 @@ function vMovs(){
 
 function vPrestamos(){return vCatalogos('prestamos')}
 function vCatalogos(solo){
-  const T={cuentas:'Cuentas',programados:'Pagos Programados',conceptos:'Conceptos',categorias:'Categorías de Gastos',fuentes:'Fuentes de Ingresos',tiendas:'Proveedores',presupuestos:'Presupuestos',fiscal:'Datos Fiscales',ajustes:'Ajustes'};
+  const T={cuentas:'Cuentas',programados:'Pagos Programados',conceptos:'Conceptos',categorias:'Categorías de Gastos',tiendas:'Proveedores',fiscal:'Datos Fiscales',ajustes:'Ajustes'};
   if(!solo&&!T[ui.cat])ui.cat='cuentas';
   let h=solo?`<section><p class="kick">Procesos</p><h1>Préstamos</h1></section><section class="sec">`:`<section><p class="kick">Catálogos</p><h1>${esc(T[ui.cat])}</h1></section><section class="sec">`;
   const c=solo||ui.cat,k=hoy().slice(0,7);
@@ -729,7 +729,7 @@ function formProg(id){const p=by('programados',id)||{tipo:'salida',frecuencia:'m
    `<div class="two">${fM('monto','Monto',p.monto??'')}${fS('frecuencia','Frecuencia',Object.entries(FRECS),p.frecuencia)}</div>`+
    fI('proximaFecha','Próxima fecha',p.proximaFecha||hoy(),'date')+
    fS('cuentaId','Cuenta',oC('cuentas','Sin cuenta'),p.cuentaId)+
-   `<div id="pSal">${fS('tiendaId','Proveedor',oC('tiendas','Sin proveedor'),p.tiendaId)}<p class="hint" id="pTi"></p></div><div id="pEnt">${fS('fuenteId','Fuente de ingreso',oC('fuentes','Sin fuente'),p.fuenteId)}</div>`+
+   `<div id="pSal">${fS('tiendaId','Proveedor',oC('tiendas','Sin proveedor'),p.tiendaId)}<p class="hint" id="pTi"></p></div><div id="pEnt"><input type="hidden" name="fuenteId" value="${esc(p.fuenteId||'')}"></div>`+
    `<label class="f chk"><input type="checkbox" name="activo" ${p.activo!==false?'checked':''}><span style="color:var(--ink);font-size:15px">Activo</span></label>`,
    async v=>{if(!v.nombre.trim()){toast('Ponle un nombre');return false}
      await put('programados',{...p,id,tipo:v.tipo,nombre:v.nombre.trim(),monto:num(v.monto),frecuencia:v.frecuencia,proximaFecha:v.proximaFecha||hoy(),cuentaId:v.cuentaId,tiendaId:v.tipo==='salida'?v.tiendaId||'':'',categoriaId:v.tipo==='salida'?(by('tiendas',v.tiendaId)?.categoriaId||p.categoriaId||''):'',fuenteId:v.tipo==='entrada'?v.fuenteId:'',activo:!!v.activo});toast('Guardado')},
@@ -764,7 +764,7 @@ function formMov(id,pre={}){
    `<div id="mSal">${fS('categoriaId','Categoría',oC('categorias','Sin categoría'),m.categoriaId)}${fS('tiendaId','Proveedor',oC('tiendas','Sin proveedor'),m.tiendaId)}<div id="mMsi">${fS('msi','Forma de pago',msiO,m.msi||'0')}</div>
    <label class="f chk"><input type="checkbox" name="facturar" id="f_facturar" ${m.factura?'checked':''}><span style="color:var(--ink);font-size:15px">Pedir factura</span></label>
    <div id="mFac" ${m.factura?'':'hidden'}><div class="two">${fS('usoCfdi','Uso de CFDI',Object.entries(USOS).map(([k,v])=>[k,k+' · '+v]),m.factura?.uso||S.fiscal[0]?.uso||'D01')}${fS('estadoFac','Factura',Object.entries(FEST),m.factura?.estado||'pendiente')}</div>${S.fiscal.length>1?fS('fiscalId','A nombre de',S.fiscal.map(f=>[f.id,f.nombre]),m.factura?.fiscalId||S.fiscal[0].id):''}<p class="hint" id="facHint"></p></div></div>`+
-   `<div id="mEnt">${fS('fuenteId','Fuente de ingreso',oC('fuentes','Sin fuente'),m.fuenteId)}</div>`+
+   `<div id="mEnt"><input type="hidden" name="fuenteId" value="${esc(m.fuenteId||'')}"></div>`+
    `<p class="hint" id="mPrev" aria-live="polite"></p>`+(m.tareaId?`<p class="hint">Ligado a la tarea “${esc(nom('tareas',m.tareaId)||by('tareas',m.tareaId)?.titulo||'')}”.</p>`:''),
    async v=>{const a=num(v.monto);if(a<=0){toast('Escribe un monto mayor a cero');return false}
      if(v.tipo==='transferencia'&&v.destinoId===v.cuentaId){toast('Elige dos cuentas distintas');return false}
