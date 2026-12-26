@@ -344,6 +344,7 @@ body{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
 #estado::before{background:var(--warnb)}#estado[data-ok="1"]::before{background:var(--inb)}
 .legend i{border-radius:3px}
 
+.row.hecharow{background:color-mix(in srgb,var(--in) 12%,var(--card,#fff));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--in) 40%,transparent)}.row.hecharow .t{color:var(--in)}.row.hecharow .ck i,.ck[aria-pressed=true] i{background:var(--in);border-color:var(--in)}
 </style>
 <script>
 {
@@ -501,7 +502,7 @@ function alertasP(p){if(p.estado==='terminado')return [];const ts=S.tareas.filte
 function todasAlertas(){return S.tareas.flatMap(t=>alertasT(t).map(x=>({...x,t}))).sort((a,b)=>SEV[b.k]-SEV[a.k])}
 const alHtml=(x,click=true)=>`<${click&&x.t?'button':'div'} class="al ${x.k}" ${click&&x.t?`data-a="openTarea" data-id="${esc(x.t.id)}"`:''}><i></i><span>${x.t&&!x.self?`<b>${esc(x.t.titulo)}</b> · `:''}${esc(x.txt)}</span></${click&&x.t?'button':'div'}>`;
 
-function rowTarea(t){const k=costo(t),arts=t.articulos||[],comp=arts.filter(a=>a.comprado).length,a1=alertasT(t)[0];return `<div class="row" style="cursor:default"><button class="ck" data-a="toggleHecha" data-id="${esc(t.id)}" aria-pressed="${t.estado==='hecha'}" aria-label="${t.estado==='hecha'?'Reabrir':'Marcar como hecha'}: ${esc(t.titulo)}"><i></i></button><button class="rowb" data-a="openTarea" data-id="${esc(t.id)}"><span class="grow"><span class="t" style="${t.estado==='hecha'?'text-decoration:line-through;color:var(--mut)':''}">${esc(t.titulo)}</span><span class="s">${t.tiendaId&&by('tiendas',t.tiendaId)?esc(nom('tiendas',t.tiendaId))+' · ':''}<span class="pill ${t.estado==='hecha'?'hecha':t.estado==='curso'?'curso':''}">${ESTADOS[t.estado]||'Pendiente'}</span> <span class="pill ${t.prioridad==='alta'?'alta':''}">${PRIOS[t.prioridad]||'Media'}</span>${t.facturado?' <span class="pill hecha">Facturado</span>':''}${arts.length?` · ${comp} de ${arts.length} artículo${arts.length>1?'s':''}`:''}</span>${a1?`<span class="al ${a1.k} mini"><i></i>${esc(a1.txt)}</span>`:''}</span>${k.pend>0?`<span class="amt">${money(k.pend)}</span>`:k.est>0?`<span class="amt mut">${money(k.real)}</span>`:''}</button></div>`}
+function rowTarea(t){const k=costo(t),arts=t.articulos||[],comp=arts.filter(a=>a.comprado).length,a1=alertasT(t)[0];return `<div class="row ${t.estado==='hecha'?'hecharow':''}" style="cursor:default"><button class="ck" data-a="toggleHecha" data-id="${esc(t.id)}" aria-pressed="${t.estado==='hecha'}" aria-label="${t.estado==='hecha'?'Reabrir':'Marcar como hecha'}: ${esc(t.titulo)}"><i></i></button><button class="rowb" data-a="openTarea" data-id="${esc(t.id)}"><span class="grow"><span class="t">${esc(t.titulo)}</span><span class="s">${t.tiendaId&&by('tiendas',t.tiendaId)?esc(nom('tiendas',t.tiendaId))+' · ':''}<span class="pill ${t.estado==='hecha'?'hecha':t.estado==='curso'?'curso':''}">${ESTADOS[t.estado]||'Pendiente'}</span> <span class="pill ${t.prioridad==='alta'?'alta':''}">${PRIOS[t.prioridad]||'Media'}</span>${t.facturado?' <span class="pill hecha">Facturado</span>':''}${arts.length?` · ${comp} de ${arts.length} artículo${arts.length>1?'s':''}`:''}</span>${a1?`<span class="al ${a1.k} mini"><i></i>${esc(a1.txt)}</span>`:''}</span>${k.pend>0?`<span class="amt">${money(k.pend)}</span>`:k.est>0?`<span class="amt mut">${money(k.real)}</span>`:''}</button></div>`}
 const ctaDef=()=>(S.cuentas.find(c=>c.tipo==='debito'||c.tipo==='monedero')||S.cuentas.find(c=>c.tipo==='efectivo')||S.cuentas[0])?.id;
 const efeId=()=>S.cuentas.find(c=>c.tipo==='efectivo')?.id||'';
 function vEntradas(){
@@ -524,9 +525,9 @@ function vProcesos(){
   const po={alta:0,media:1,baja:2},eo={curso:0,pendiente:1,hecha:2},all=S.tareas;
   const cnt=k=>k==='todas'?all.length:k==='abiertas'?all.filter(t=>t.estado!=='hecha').length:all.filter(t=>(t.estado||'pendiente')===k).length;
   const fe=FS[ui.fe]?ui.fe:'abiertas';
-  let ts=all.filter(t=>fe==='todas'||(fe==='abiertas'?t.estado!=='hecha':(t.estado||'pendiente')===fe));
+  ui.keep=ui.keep||[];let ts=all.filter(t=>ui.keep.includes(t.id)||fe==='todas'||(fe==='abiertas'?t.estado!=='hecha':(t.estado||'pendiente')===fe));
   const sv=new Map(ts.map(t=>[t.id,Math.max(-1,...alertasT(t).map(x=>SEV[x.k]))]));
-  ts.sort((a,b)=>sv.get(b.id)-sv.get(a.id)||(eo[a.estado]??1)-(eo[b.estado]??1)||(po[a.prioridad]??1)-(po[b.prioridad]??1)||String(a.fechaLimite||'9').localeCompare(String(b.fechaLimite||'9'))||(b.creado||0)-(a.creado||0));
+  ts.sort((a,b)=>sv.get(b.id)-sv.get(a.id)||(po[a.prioridad]??1)-(po[b.prioridad]??1)||String(a.fechaLimite||'9').localeCompare(String(b.fechaLimite||'9'))||(b.creado||0)-(a.creado||0));
   const migr=S.procesos.length;
   return `<section><p class="kick">Planificación</p><h1>Tareas</h1><p class="lead">Cada tarea lleva su lista de artículos por comprar.</p>
    ${migr?`<div class="alert" style="margin-top:14px"><span>Tienes ${migr} proceso${migr>1?'s':''} de la versión anterior. Conviértelos en tareas para verlos aquí.</span><button class="btn sm pri" data-a="migrarProc">Convertir</button></div>`:''}
@@ -672,7 +673,7 @@ function draw(){raf=0;if(!booted)return;calcSaldos();
 function bindView(){
   const car=$('#accCar');if(car){const dots=[...document.querySelectorAll('.accdots i')];const upd=()=>{const w=(car.firstElementChild?.offsetWidth||250)+12,k=Math.round(car.scrollLeft/w);dots.forEach((d,i)=>d.classList.toggle('on',i===Math.min(k,dots.length-1)))};car.onscroll=upd;car.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();A.accMove(1)}if(e.key==='ArrowLeft'){e.preventDefault();A.accMove(-1)}};upd()}
   const fd1=$('#main #f_d1'),fd2=$('#main #f_d2');if(fd1&&fd2){const ch=()=>{let a=fd1.value,b=fd2.value;if(a&&b&&a>b)[a,b]=[b,a];ui.rg='custom';ui.d1=a;ui.d2=b;render()};fd1.onchange=ch;fd2.onchange=ch}
-  const fe=$('#fEstado');if(fe)fe.onchange=()=>{ui.fe=fe.value;render()};
+  const fe=$('#fEstado');if(fe)fe.onchange=()=>{ui.fe=fe.value;ui.keep=[];render()};
   const fq=$('#fQ'),fc=$('#fCta'),ft=$('#fTipo');
   if(fq)fq.oninput=()=>{ui.q=fq.value;clearTimeout(fq.t);fq.t=setTimeout(render,180)};
   if(fc)fc.onchange=()=>{ui.mc=fc.value;render()};
@@ -1044,7 +1045,7 @@ const A={
   menuClose:()=>closeMenu(),
   grpToggle:g=>{const b=$('#g_'+g),l=$('#l_'+g),o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);l.hidden=!o},
   navCat:id=>{closeMenu();ui.v='catalogos';ui.cat=id;render()},
-  nav:id=>{closeMenu();if(ui.v===id&&id==='procesos'){ui.p=null;ui.t=null}ui.v=id;render()},
+  nav:id=>{closeMenu();ui.keep=[];if(ui.v===id&&id==='procesos'){ui.p=null;ui.t=null}ui.v=id;render()},
   back:()=>{ui.p=null;ui.t=null;render()},
   backTarea:()=>{ui.t=null;if(ui.from==='facturados'){ui.v='facturados';ui.from=null}render()},
   delFactura:id=>delFactura(id),
@@ -1086,7 +1087,7 @@ const A={
   gx:k=>{ui.gx=k;render()},
   rango:k=>{ui.rg=k;const[a,b]=rangoDe(k);ui.d1=a;ui.d2=b;render()},
   mes:d=>{ui.mm=addMonths((ui.mm||hoy().slice(0,7))+'-01',+d).slice(0,7);render()},
-  toggleHecha:async id=>{const t=by('tareas',id);if(!t)return;const e=t.estado==='hecha'?'pendiente':'hecha',n={...t,estado:e};await put('tareas',n);const r=await syncProc(t.procesoId,n);if(e==='hecha'&&r!=='terminado')toast('¡Hecha! '+t.titulo,async()=>{await put('tareas',t);await syncProc(t.procesoId,t)})},
+  toggleHecha:async id=>{const t=by('tareas',id);if(!t)return;ui.keep=[...new Set([...(ui.keep||[]),id])];const e=t.estado==='hecha'?'pendiente':'hecha',n={...t,estado:e};await put('tareas',n);const r=await syncProc(t.procesoId,n);if(e==='hecha'&&r!=='terminado')toast('¡Hecha! '+t.titulo,async()=>{await put('tareas',t);await syncProc(t.procesoId,t)})},
   recMov:id=>{const o=by('movimientos',id),sh=$('#sheet');if(!o)return;const set=(s,v)=>{const el=sh.querySelector(s);if(el&&v!=null&&[...(el.options||[{value:v}])].some(x=>x.value===v))el.value=v};const r=['entrada','salida','transferencia'].includes(o.tipo)?sh.querySelector(`input[name=tipo][value=${o.tipo}]`):null;if(r){r.checked=true;r.dispatchEvent(new Event('change'))}sh.querySelector('#f_concepto').value=o.concepto||'';set('#f_cuentaId',o.cuentaId);set('#f_categoriaId',o.categoriaId);set('#f_tiendaId',o.tiendaId);set('#f_fuenteId',o.fuenteId);set('#f_destinoId',o.destinoId);sh.querySelector('#f_cuentaId').dispatchEvent(new Event('change'));const mo=sh.querySelector('#f_monto');mo.value=num(o.monto);mo.dispatchEvent(new Event('input'));mo.focus();mo.select()},
   repMov:id=>{const o=by('movimientos',id);if(!o)return;closeSheet();const {id:_,tareaId,articuloId,programadoId,creado,upd,...rest}=o;setTimeout(()=>formMov(null,{...rest,fecha:hoy()}),60)},
   sheetDel:async()=>{const f=sheetDel;closeSheet();await f?.()}
