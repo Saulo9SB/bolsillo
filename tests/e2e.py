@@ -95,7 +95,7 @@ async def main():
             await cat(pg,'conceptos'); await pg.click('#main [data-a=editConc]'); await W(pg); await pg.fill('#f_nombre','Tacos'); await pg.select_option('#f_categoriaId',label='Comida'); await pg.click('#sOk'); await W(pg)
             await cat(pg,'tiendas'); await pg.click('#main [data-a=editSimple]'); await W(pg); await pg.fill('#f_nombre','Tacos Güeros'); await pg.select_option('#f_conceptoId',label='Tacos'); await W(pg,100)
             ok('Tienda: al elegir concepto se pone su categoría', (await pg.eval_on_selector('#f_categoriaId','e=>e.selectedOptions[0].text'))=='Comida'); await pg.click('#sOk'); await W(pg)
-            await nav(pg,'procesos'); await nav(pg,'procesos'); await pg.click('#main [data-a=editTarea]'); await W(pg); await pg.fill('#f_titulo','Comprar tacos'); await pg.fill('#f_presupuesto','200'); await pg.select_option('#f_tiendaId',label='Tacos Güeros'); await W(pg,100)
+            await nav(pg,'procesos'); await nav(pg,'procesos'); await pg.click('#main [data-a=editTarea]'); await W(pg); await pg.fill('#f_titulo','Comprar tacos'); await pg.select_option('#f_tiendaId',label='Tacos Güeros'); await W(pg,100)
             ok('Tarea muestra concepto y categoría de la tienda', 'Tacos' in await pg.inner_text('#tTienda') and 'Comida' in await pg.inner_text('#tTienda')); await pg.click('#sOk'); await W(pg)
             await pg.click('[data-a=editArt]:has-text("Agregar")'); await W(pg); await pg.fill('#f_nombre','Tacos de tripa'); await pg.fill('#f_estimado','180'); await pg.click('#sOk'); await W(pg)
             await pg.click('[data-a=comprarArt]'); await W(pg)
