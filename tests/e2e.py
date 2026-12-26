@@ -132,6 +132,15 @@ async def main():
             await pg.fill('#f_rfc','BAPS000101AB1'); await pg.click('#sOk'); await W(pg)
             ok('RFC válido se guarda', 'BAPS000101AB1' in await pg.inner_text('#main'))
             # persistencia
+            # pago programado se registra solo
+            m0=await saldo(pg,'Mercado Pago'); await cat(pg,'programados'); await pg.click('#main [data-a=editProg]:not([data-id])'); await W(pg)
+            await pg.fill('#f_nombre','Netflix'); await pg.fill('#f_monto','199'); await pg.select_option('#f_cuentaId',label='Mercado Pago'); await pg.click('#sOk'); await W(pg,1200)
+            ok('Pago programado se resta solo de la cuenta', abs(await saldo(pg,'Mercado Pago')-(m0-199))<.01)
+            await nav(pg,'movimientos'); ok('Pago automático aparece en Transacciones', 'Netflix' in await pg.inner_text('#main') and 'Transacciones' in await pg.inner_text('#main h1'))
+            await pg.reload(); await W(pg,1500); ok('No se cobra dos veces al reabrir', abs(await saldo(pg,'Mercado Pago')-(m0-199))<.01)
+            await cat(pg,'programados'); await pg.click('#main [data-a=editProg]:not([data-id])'); await W(pg)
+            await pg.click('#sheet label:has-text("Ingreso fijo")'); await pg.fill('#f_nombre','Sueldo fijo'); await pg.fill('#f_monto','5000'); await pg.select_option('#f_cuentaId',label='Mercado Pago'); await pg.click('#sOk'); await W(pg,1200)
+            ok('Ingreso fijo entra solo a la cuenta', abs(await saldo(pg,'Mercado Pago')-(m0-199+5000))<.01)
             mp=await saldo(pg,'Mercado Pago'); await pg.reload(); await W(pg,900)
             ok('Datos persisten al recargar', abs(await saldo(pg,'Mercado Pago')-mp)<.01)
             # PIN

@@ -63,7 +63,7 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 24px}
     <button class="ditem dgrp" id="g_proc" data-a="grpToggle" data-id="proc" aria-expanded="false" aria-controls="l_proc"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/></svg><span>Planificación</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <ul class="dcats" id="l_proc" hidden><li><button class="dcat" data-a="nav" data-id="procesos">Tareas <span class="dbadge" id="bdgP" hidden></span></button></li><li><button class="dcat" data-a="nav" data-id="entradas">Ingreso de Dinero</button></li><li><button class="dcat" data-a="nav" data-id="prestamos">Préstamos</button></li></ul>
     <button class="ditem dgrp" id="g_cons" data-a="grpToggle" data-id="cons" aria-expanded="false" aria-controls="l_cons"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Consultas</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <ul class="dcats" id="l_cons" hidden><li><button class="dcat" data-a="nav" data-id="inventario">Inventarios</button></li><li><button class="dcat" data-a="nav" data-id="movimientos">Historial</button></li><li><button class="dcat" data-a="nav" data-id="facturados">Facturados</button></li></ul>
+    <ul class="dcats" id="l_cons" hidden><li><button class="dcat" data-a="nav" data-id="inventario">Inventarios</button></li><li><button class="dcat" data-a="nav" data-id="movimientos">Transacciones</button></li><li><button class="dcat" data-a="nav" data-id="facturados">Facturados</button></li></ul>
     <button class="ditem dgrp" id="g_cat" data-a="grpToggle" data-id="cat" aria-expanded="false" aria-controls="l_cat"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Catálogos</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos Programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="categorias">Categorías de Gastos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Proveedores</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos Fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
   </nav>
@@ -571,7 +571,7 @@ function vMovs(){
   ms.sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||(b.creado||0)-(a.creado||0));
   let e=0,s=0;ms.forEach(m=>{if(m.tipo==='entrada')e+=num(m.monto);if(m.tipo==='salida')s+=num(m.monto)});
   const RG={mes:'Este mes',mesant:'Mes pasado',d30:'Últimos 30 días',anio:'Este año',todo:'Todo'};
-  let h=`<section><p class="kick">Historial</p><div class="acts" style="margin-top:10px"><button class="btn pri" data-a="nuevoMov">Nuevo movimiento</button></div></section><section class="sec">
+  let h=`<section><p class="kick">Consultas</p><h1>Transacciones</h1><div class="acts" style="margin-top:10px"><button class="btn pri" data-a="nuevoMov">Nuevo movimiento</button></div></section><section class="sec">
   <div class="chips" role="group" aria-label="Periodo">${Object.entries(RG).map(([k,l])=>`<button class="chip" data-a="rango" data-id="${k}" aria-pressed="${(ui.rg||'mes')===k}">${l}</button>`).join('')}</div>
   <div class="two">${fI('d1','Desde',d1,'date')}${fI('d2','Hasta',d2,'date')}</div><div class="filt"><input type="search" id="fQ" value="${esc(ui.q||'')}" placeholder="Buscar concepto, proveedor o categoría" aria-label="Buscar" autocomplete="off"><select id="fCta" aria-label="Cuenta"><option value="">Todas las cuentas</option>${S.cuentas.map(c=>`<option value="${esc(c.id)}" ${ui.mc===c.id?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select><select id="fTipo" aria-label="Tipo"><option value="">Todo</option><option value="entrada" ${ui.mt==='entrada'?'selected':''}>Entradas</option><option value="salida" ${ui.mt==='salida'?'selected':''}>Salidas</option><option value="transferencia" ${ui.mt==='transferencia'?'selected':''}>Transferencias</option><option value="rendimiento" ${ui.mt==='rendimiento'?'selected':''}>Rendimientos</option></select></div>
   <div class="trio"><div><b class="pos">${money(e)}</b><span>Entradas totales</span></div><div><b class="neg">${money(s)}</b><span>Salidas totales</span></div><div><b class="${e-s<0?'neg':''}">${money(e-s)}</b><span>Neto</span></div></div><p class="hint" style="margin:8px 2px 0">${ms.length} movimiento${ms.length===1?'':'s'}${d1||d2?` del ${d1?esc(fCorta(d1)):'inicio'} al ${d2?esc(fCorta(d2)):'hoy'}`:' en total'}. Las transferencias no cuentan como entrada ni salida.</p>`;
@@ -739,9 +739,10 @@ function formProg(id){const p=by('programados',id)||{tipo:'salida',frecuencia:'m
    fI('proximaFecha','Próxima fecha',p.proximaFecha||hoy(),'date')+
    fS('cuentaId','Cuenta',oC('cuentas','Sin cuenta'),p.cuentaId)+
    `<div id="pSal">${fS('tiendaId','Proveedor',oC('tiendas','Sin proveedor'),p.tiendaId)}<p class="hint" id="pTi"></p></div><div id="pEnt"><input type="hidden" name="fuenteId" value="${esc(p.fuenteId||'')}"></div>`+
+   `<p class="hint">Cada vez que llegue la fecha se registra solo en la cuenta elegida: el pago se resta y el ingreso se suma. Lo verás en Consultas → Transacciones.</p>`+
    `<label class="f chk"><input type="checkbox" name="activo" ${p.activo!==false?'checked':''}><span style="color:var(--ink);font-size:15px">Activo</span></label>`,
    async v=>{if(!v.nombre.trim()){toast('Ponle un nombre');return false}
-     await put('programados',{...p,id,tipo:v.tipo,nombre:v.nombre.trim(),monto:num(v.monto),frecuencia:v.frecuencia,proximaFecha:v.proximaFecha||hoy(),cuentaId:v.cuentaId,tiendaId:v.tipo==='salida'?v.tiendaId||'':'',categoriaId:v.tipo==='salida'?(by('tiendas',v.tiendaId)?.categoriaId||p.categoriaId||''):'',fuenteId:v.tipo==='entrada'?v.fuenteId:'',activo:!!v.activo});toast('Guardado')},
+     await put('programados',{...p,id,tipo:v.tipo,nombre:v.nombre.trim(),monto:num(v.monto),frecuencia:v.frecuencia,proximaFecha:v.proximaFecha||hoy(),cuentaId:v.cuentaId,tiendaId:v.tipo==='salida'?v.tiendaId||'':'',categoriaId:v.tipo==='salida'?(by('tiendas',v.tiendaId)?.categoriaId||p.categoriaId||''):'',fuenteId:v.tipo==='entrada'?v.fuenteId:'',activo:!!v.activo});toast('Guardado');setTimeout(autoProg,400)},
    {onDel:id?async()=>{if(await ask(`Se eliminará “${p.nombre}”. Los pagos ya registrados se quedan.`)){await del('programados',id);toast('Eliminado')}}:null,
     after:sh=>{const u=()=>{const e=sh.querySelector('input[name=tipo]:checked')?.value==='entrada';sh.querySelector('#pSal').hidden=e;sh.querySelector('#pEnt').hidden=!e};sh.querySelectorAll('input[name=tipo]').forEach(r=>r.onchange=u);u();
       const ti=sh.querySelector('#f_tiendaId'),pt=sh.querySelector('#pTi'),ut=()=>{const x=by('tiendas',ti.value);pt.textContent=x&&(x.conceptoId||x.categoriaId)?`Concepto: ${nom('conceptos',x.conceptoId)||'—'} · Categoría: ${nom('categorias',x.categoriaId)||'—'}`:''};ti.onchange=ut;ut()}})}
@@ -943,6 +944,16 @@ async function deshacerArt(aid){const t=curT();const a=t?.articulos?.find(x=>x.i
   const t2=by('tareas',t.id)||t;await put('tareas',{...t2,articulos:t2.articulos.map(x=>x.id===aid?{...x,comprado:false,movId:'',invId:'',real:0}:x),estado:t2.estado==='hecha'?'curso':t2.estado});toast('Compra deshecha')}
 
 /* pagar */
+/* pagos programados automáticos */
+let autoCorriendo=false,autoHecho=false;
+setInterval(()=>autoProg(),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoProg()});
+async function autoProg(){if(autoCorriendo||!booted)return;autoCorriendo=true;let n=0;
+  try{const h=hoy();for(const p of S.programados){if(p.activo===false||!p.cuentaId||!by('cuentas',p.cuentaId)||num(p.monto)<=0||!p.proximaFecha||p.proximaFecha>h)continue;
+    const e=p.tipo==='entrada',tdp=by('tiendas',p.tiendaId);let f=p.proximaFecha,k=0;
+    while(f&&f<=h&&k<36){await put('movimientos',{id:'prog_'+p.id+'_'+f,tipo:e?'entrada':'salida',monto:num(p.monto),fecha:f,concepto:p.nombre,cuentaId:p.cuentaId,tiendaId:e?'':p.tiendaId||'',conceptoId:e?'':tdp?.conceptoId||'',categoriaId:e?'':tdp?.categoriaId||p.categoriaId||'',fuenteId:e?p.fuenteId||'':'',programadoId:p.id,auto:true,creado:Date.now()});
+      f=sig(f,p.frecuencia);k++;n++}
+    await put('programados',{...p,proximaFecha:f,ultimoPago:h})}
+  if(n)toast(n===1?'Se registró 1 pago programado':`Se registraron ${n} pagos programados`)}catch(e){console.warn('autoProg',e)}finally{autoCorriendo=false}}
 function pagarProg(id){const p=by('programados',id);if(!p)return;
   if(!S.cuentas.length){toast('Primero da de alta una cuenta');formCuenta();return}
   const e=p.tipo==='entrada';
@@ -1108,7 +1119,7 @@ async function init(){
       assets={upload:async b=>{const id=newId();await IDB.put('fotos',{id,blob:b});FOTO[id]=URL.createObjectURL(b);return{id}},delete:async id=>{await IDB.del('fotos',id);if(FOTO[id])URL.revokeObjectURL(FOTO[id]);delete FOTO[id]}};
       dl={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}};
       try{await navigator.storage?.persist?.()}catch(e){}
-      booted=true;status('Guardado en tu teléfono');asegurarEfectivo();checkLock();render();avisos();if(location.hash==='#nuevo'){history.replaceState(null,'',location.pathname);setTimeout(()=>formMov(),300)}return}
+      booted=true;status('Guardado en tu teléfono');asegurarEfectivo();autoProg();checkLock();render();avisos();if(location.hash==='#nuevo'){history.replaceState(null,'',location.pathname);setTimeout(()=>formMov(),300)}return}
     catch(e){console.error(e);local=true;booted=true;status('Modo temporal');toast('Este navegador no permite guardar datos.');render();return}}
   try{
     const [db,u]=await Promise.all([C.use('db'),C.use('user')]);const id=await u?.id?.();
@@ -1116,7 +1127,7 @@ async function init(){
     base=db.doc('data/users/'+id+'/app');
     base.onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};if(!s.metadata.fromCache){cfgReal=true;if(!booted){booted=true;clearTimeout(to)}status('Guardado en tu cuenta')}checkLock();render()},
       e=>{clearTimeout(to);booted=true;status('Sin conexión');toast('No se pudieron leer tus datos.');render()});
-    for(const c of COLS)base.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({...d.data(),id:d.id}));if(c==='cuentas'&&!s.metadata?.fromCache)asegurarEfectivo();render()},e=>{console.warn(c,e);status('Sin conexión')});
+    for(const c of COLS)base.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({...d.data(),id:d.id}));if(c==='cuentas'&&!s.metadata?.fromCache)asegurarEfectivo();if(c==='programados'&&!s.metadata?.fromCache&&!autoHecho){autoHecho=true;setTimeout(autoProg,1500)}render()},e=>{console.warn(c,e);status('Sin conexión')});
     Promise.all([C.use('assets'),C.use('downloads')]).then(([a,d])=>{assets=a;dl=d;render()});
   }catch(e){console.error(e);clearTimeout(to);local=true;booted=true;status('Modo temporal');render()}}
 function start(d){if(d?.ui)Object.assign(ui,d.ui);init()}
