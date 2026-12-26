@@ -65,7 +65,7 @@ async def main():
             await cat(pg,'cuentas'); await pg.click('#main [data-a=editCuenta][data-id]:has-text("Efectivo")'); await W(pg)
             ok('Efectivo siempre existe y no se puede eliminar', await pg.locator('#sheet [data-a=sheetDel]').count()==0); await pg.click('#sheet [data-a=close] >> nth=0'); await W(pg)
             await nav(pg,'entradas'); await pg.click('[data-a=nuevaEntrada]'); await W(pg)
-            ok('Entrada Efectivo propone la cuenta Efectivo', (await pg.eval_on_selector('#f_cuentaId','e=>e.selectedOptions[0].text')).startswith('Efectivo'))
+            ok('Entrada de Dinero propone la cuenta Efectivo', (await pg.eval_on_selector('#f_cuentaId','e=>e.selectedOptions[0].text')).startswith('Efectivo'))
             await pg.fill('#f_monto','300'); await pg.fill('#f_concepto','Venta'); await pg.click('#sOk'); await W(pg)
             ok('Entrada aparece en la lista', 'Venta' in await pg.inner_text('#main .list'))
             ok('Saldo de efectivo sube', abs(await saldo(pg,'Efectivo')-300)<.01)
