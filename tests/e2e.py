@@ -30,10 +30,11 @@ async def cuenta(pg,nombre,tipo,saldo=None,deuda=None,limite=None):
 async def categoria(pg,nombre):
     await cat(pg,'categorias'); await pg.click('#main [data-a=editSimple]'); await W(pg); await pg.fill('#f_nombre',nombre); await pg.click('#sOk'); await W(pg)
 async def mov(pg,tipo,monto,concepto='',cuenta=None,destino=None,cat=None):
-    await nav(pg,'movimientos'); await pg.click('#main [data-a=nuevoMov]'); await W(pg)
+    await nav(pg,'entradas'); await pg.click('#main [data-a=nuevaEntrada]'); await W(pg)
     await pg.click(f'#sheet label:has-text("{tipo}")')
     await pg.fill('#f_monto',str(monto))
     if concepto: await pg.fill('#f_concepto',concepto)
+    if not cuenta and await pg.locator('#f_cuentaId option:has-text("Mercado Pago")').count(): cuenta='Mercado Pago'
     if cuenta: await pg.select_option('#f_cuentaId',label=cuenta)
     if destino: await pg.select_option('#f_destinoId',label=destino)
     if cat: await pg.select_option('#f_categoriaId',label=cat)
