@@ -62,7 +62,7 @@ async def main():
             for n,tp,s,d,l in [('Mercado Pago','monedero','0',None,None),('DiDi Card','credito',None,'2000','8000')]: await cuenta(pg,n,tp,s,d,l)
             await nav(pg,'inicio')
             ok('Inicio sin pasos iniciales ni botón de nueva cuenta', await pg.locator('#main .steps').count()==0 and await pg.locator('#main [data-a=editCuenta]:not([data-id])').count()==0)
-            ok('Sin barra inferior; menú hamburguesa con secciones', await pg.locator('nav.nav').count()==0 and await pg.locator('#drawer [data-a=nav]').count()==7 and await pg.locator('#drawer [data-a=navCat]').count()==6)
+            ok('Sin barra inferior; menú hamburguesa con secciones', await pg.locator('nav.nav').count()==0 and await pg.locator('#drawer [data-a=nav]').count()==7 and await pg.locator('#drawer [data-a=navCat]').count()==7)
             ok('Carrusel de cuentas con navegación', await pg.locator('#accCar > button').count()==3 and await pg.locator('[data-a=accMove]').count()==2)
             await cat(pg,'cuentas'); await pg.click('#main [data-a=editCuenta][data-id]:has-text("Efectivo")'); await W(pg)
             ok('Efectivo siempre existe y no se puede eliminar', await pg.locator('#sheet [data-a=sheetDel]').count()==0); await pg.click('#sheet [data-a=close] >> nth=0'); await W(pg)
@@ -188,6 +188,9 @@ async def main():
             await p3.set_input_files('#impIn',path); await W(p3,400); await p3.click('#sOk'); await W(p3,3000)
             ok('Respaldo restaurado en otro dispositivo', abs(await saldo(p3,'Mercado Pago')-mp)<.01, n)
             os.remove(path); await ctx2.close()
+            await cat(pg,'imss'); await pg.click('#main [data-a=editImss]'); await W(pg); await pg.fill('#f_nombre','Saulo Brandi'); await pg.fill('#f_nss','1234567890'); await pg.click('#sOk'); await W(pg)
+            ok('IMSS valida el NSS', await pg.is_visible('#sheet.on')); await pg.fill('#f_nss','12345678901'); await pg.fill('#f_umf','51'); await pg.click('#sOk'); await W(pg)
+            ok('Catálogo de datos IMSS guarda y muestra', '12 34 56 7890 1' in await pg.inner_text('#main') and 'SAULO BRANDI' in await pg.inner_text('#main'))
             ok('Sin errores de JavaScript', not errs, errs[:3])
             await b.close()
     finally:

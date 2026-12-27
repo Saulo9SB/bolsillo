@@ -1,5 +1,5 @@
 /* Service worker de Bolsillo: funciona sin internet y revisa pendientes en segundo plano. */
-const VER = 'bolsillo-a0d6f25e';
+const VER = 'bolsillo-0784772f';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -37,7 +37,7 @@ const pad = n => String(n).padStart(2, '0');
 const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 function leer(store) {
   return new Promise(res => {
-    const r = indexedDB.open('bolsillo', 1);
+    const r = indexedDB.open('bolsillo');
     r.onerror = () => res([]);
     r.onupgradeneeded = () => { r.transaction.abort(); res([]); };
     r.onsuccess = () => {

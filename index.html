@@ -65,7 +65,7 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 24px}
     <button class="ditem dgrp" id="g_cons" data-a="grpToggle" data-id="cons" aria-expanded="false" aria-controls="l_cons"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Consultas</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <ul class="dcats" id="l_cons" hidden><li><button class="dcat" data-a="nav" data-id="compras">Mis Compras</button></li><li><button class="dcat" data-a="nav" data-id="movimientos">Transacciones</button></li></ul>
     <button class="ditem dgrp" id="g_cat" data-a="grpToggle" data-id="cat" aria-expanded="false" aria-controls="l_cat"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Catálogos</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="nav" data-id="tarjetas">Mis Tarjetas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos Programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Proveedores</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos Fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
+    <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="nav" data-id="tarjetas">Mis Tarjetas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos Programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Proveedores</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos Fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="imss">Datos IMSS</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
   </nav>
 </aside>
 
@@ -399,7 +399,7 @@ const enDias=d=>d<0?`vencido hace ${-d} día${d===-1?'':'s'}`:d===0?'hoy':d===1?
 
 /* ---------- estado ---------- */
 const VERSION='2026-12-26';
-const COLS=['cuentas','movimientos','procesos','tareas','programados','categorias','fuentes','tiendas','presupuestos','conceptos','inventario','prestamos','fiscal'];
+const COLS=['cuentas','movimientos','procesos','tareas','programados','categorias','fuentes','tiendas','presupuestos','conceptos','inventario','prestamos','fiscal','imss'];
 const S={};COLS.forEach(c=>S[c]=[]);
 let cfg={},cfgReal=false,booted=false,base=null,assets=null,dl=null,local=false,unlocked=false;
 const ui={fi:'',qi:'',v:'inicio',p:null,t:null,cat:'cuentas',fe:'abiertas',mm:hoy().slice(0,7),mc:'',mt:''};
@@ -426,7 +426,7 @@ function toast(m,undo){const t=$('#toast');t.textContent=m;if(undo){const b=docu
 function errMsg(e){return e?.code==='quota_exceeded'?'Tu almacenamiento está lleno. Borra registros viejos o fotos.':'No se pudo guardar. Intenta de nuevo.'}
 /* almacenamiento en el teléfono (versión instalable) */
 let idb=null;const FOTO={};
-const IDB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('bolsillo',1);r.onupgradeneeded=()=>{const d=r.result;[...COLS,'cfg','fotos'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>res(idb=r.result);r.onerror=()=>rej(r.error)})},
+const IDB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('bolsillo',2);r.onupgradeneeded=()=>{const d=r.result;[...COLS,'cfg','fotos'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>res(idb=r.result);r.onerror=()=>rej(r.error)})},
   tx(s,m,f){return new Promise((res,rej)=>{const t=idb.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>res(q?.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
   all(s){return this.tx(s,'readonly',st=>st.getAll())},put(s,o){return this.tx(s,'readwrite',st=>st.put(o))},del(s,id){return this.tx(s,'readwrite',st=>st.delete(id))}};
 const fotoSrc=id=>FOTO[id]||'/_blob/'+encodeURIComponent(id);
@@ -621,7 +621,7 @@ function vMovs(){
 
 function vPrestamos(){return vCatalogos('prestamos')}
 function vCatalogos(solo){
-  const T={cuentas:'Cuentas',programados:'Pagos Programados',conceptos:'Conceptos',tiendas:'Proveedores',fiscal:'Datos Fiscales',ajustes:'Ajustes'};
+  const T={cuentas:'Cuentas',programados:'Pagos Programados',conceptos:'Conceptos',tiendas:'Proveedores',fiscal:'Datos Fiscales',imss:'Datos IMSS',ajustes:'Ajustes'};
   if(!solo&&!T[ui.cat])ui.cat='cuentas';
   let h=solo?`<section><p class="kick">Planificación</p><h1>Préstamos</h1></section><section class="sec">`:`<section><p class="kick">Catálogos</p><h1>${esc(T[ui.cat])}</h1></section><section class="sec">`;
   const c=solo||ui.cat,k=hoy().slice(0,7);
@@ -651,6 +651,22 @@ function vCatalogos(solo){
     h+=`<div class="acts" style="margin:0 0 12px"><button class="btn pri" data-a="editSimple" data-id="" data-c="${c}">Nuevo</button></div>`;
     const usos=id=>S.movimientos.filter(m=>m.categoriaId===id||m.fuenteId===id||m.tiendaId===id);
     h+=S[c].length?`<div class="list">${[...S[c]].sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'')).map(x=>{const u=usos(x.id),mes=u.filter(m=>String(m.fecha).slice(0,7)===k).reduce((a,m)=>a+num(m.monto),0);return `<button class="row" data-a="editSimple" data-id="${esc(x.id)}" data-c="${c}">${c==='categorias'?dotC(x):''}<span class="grow"><span class="t">${esc(x.nombre)}</span><span class="s">${c==='tiendas'&&nom('conceptos',x.conceptoId)?esc(nom('conceptos',x.conceptoId))+' · ':''}${u.length} compra${u.length===1?'':'s'}${c==='tiendas'&&(x.productos||[]).length?` · ${x.productos.length} precio${x.productos.length===1?'':'s'} guardado${x.productos.length===1?'':'s'}`:''}</span></span>${mes?`<span class="amt">${money(mes)} <span class="mut">este mes</span></span>`:''}</button>`}).join('')}</div>`:`<p class="empty">Vacío por ahora.</p>`}
+  else if(c==='imss'){const xs=S.imss;
+    h+=`<div class="sh"><h2>Mis Datos del IMSS</h2><button class="btn sm ${xs.length?'ghost':'pri'}" data-a="editImss">Nuevo</button></div>`;
+    h+=xs.length?xs.map(x=>`<div class="pan fcard"><div class="fhead"><b>${esc(x.nombre)}</b><button class="btn sm ghost" data-a="editImss" data-id="${esc(x.id)}">Editar</button></div>
+      <dl class="fdl"><div><dt>NSS</dt><dd>${esc(fmtNss(x.nss))}</dd></div><div class="w"><dt>CURP</dt><dd>${esc(x.curp||'—')}</dd></div>
+      ${x.umf?`<div><dt>UMF</dt><dd>${esc(x.umf)}</dd></div>`:''}${x.consultorio?`<div><dt>Consultorio · Turno</dt><dd>${esc(x.consultorio)}${x.turno?' · '+esc(x.turno):''}</dd></div>`:''}
+      ${x.clinica?`<div class="w"><dt>Clínica / Hospital</dt><dd>${esc(x.clinica)}</dd></div>`:''}
+      ${x.empresa||x.registro?`<div class="w"><dt>Patrón</dt><dd>${esc(x.empresa||'')}${x.registro?' · Reg. '+esc(x.registro):''}</dd></div>`:''}
+      ${x.alta?`<div><dt>Fecha de alta</dt><dd>${esc(fCorta(x.alta))}</dd></div>`:''}${x.regimen?`<div><dt>Régimen</dt><dd>${esc(x.regimen)}</dd></div>`:''}
+      ${x.benef?`<div class="w"><dt>Beneficiarios</dt><dd style="white-space:pre-line">${esc(x.benef)}</dd></div>`:''}</dl>
+      <div class="acts" style="margin-top:12px"><button class="btn pri" data-a="copiarImss" data-id="${esc(x.id)}">Copiar datos</button><a class="btn ghost" style="display:inline-grid;place-items:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(textoImss(x))}" target="_blank" rel="noopener">Enviar por WhatsApp</a></div></div>`).join('')
+      :`<p class="empty"><b>Guarda tus datos del IMSS.</b> Tu NSS, CURP, Unidad de Medicina Familiar (UMF), consultorio y turno. Así los tienes a la mano para sacar cita, en urgencias o en trámites.</p>`;
+    h+=`<div class="sh" style="margin-top:22px"><h2>Accesos Rápidos</h2></div><div class="list">
+      <a class="row" href="https://serviciosdigitales.imss.gob.mx/portal-ciudadano-web-externo/home" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="grow"><span class="t">IMSS Digital</span><span class="s">Constancia de vigencia, semanas cotizadas, citas y más</span></span><span class="mut">↗</span></a>
+      <a class="row" href="https://www.imss.gob.mx/citamedica" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="grow"><span class="t">Cita médica</span><span class="s">Agenda tu cita en tu UMF</span></span><span class="mut">↗</span></a>
+      <a class="row" href="tel:8006232323" style="text-decoration:none;color:inherit"><span class="grow"><span class="t">Llamar al IMSS</span><span class="s">800 623 2323</span></span><span class="mut">☎</span></a></div>
+      <p class="hint" style="margin-top:12px;font-size:12.5px">Tus datos se guardan solo en esta app. Confirma enlaces y teléfonos vigentes en imss.gob.mx.</p>`}
   else if(c==='fiscal'){const yr=hoy().slice(0,4),fs=S.fiscal;
     h+=`<div class="sh"><h2>Mis Datos</h2><button class="btn sm ${fs.length?'ghost':'pri'}" data-a="editFiscal">Nuevo</button></div>`;
     h+=fs.length?fs.map(f=>`<div class="pan fcard"><div class="fhead"><b>${esc(f.nombre)}</b><button class="btn sm ghost" data-a="editFiscal" data-id="${esc(f.id)}">Editar</button></div>
@@ -930,6 +946,25 @@ function pagarPrest(id){const x=by('prestamos',id);if(!x)return;const i=prestInf
      const liq=k>=num(x.plazo);await put('prestamos',{...x,pagados:k,capPagado:Math.round((num(x.capPagado??i.capC*num(x.pagados))+cap)*100)/100,proximaFecha:liq?'':sig(x.proximaFecha||hoy(),x.frecuencia),estado:liq?'liquidado':'activo',ultimoPago:v.fecha||hoy()});
      toast(liq?'¡Préstamo liquidado!':`Cuota ${k} registrada`)},{ok:'Registrar pago',after:sh=>{const mo=sh.querySelector('#f_monto'),ct=sh.querySelector('#f_cuentaId'),h=sh.querySelector('#ppHint'),u=()=>{const a=num(mo.value),sa=saldo(ct.value);h.innerHTML=a>sa+0.009?'<b class="neg">No te alcanza en esa cuenta.</b>':''};mo.addEventListener('input',u);ct.addEventListener('change',u);u()}}),60)}
 function textoFiscal(f,uso){return [`Datos para factura`,`Nombre o razón social: ${f.nombre}`,`RFC: ${f.rfc}`,`Código postal: ${f.cp}`,`Régimen fiscal: ${f.regimen} - ${REGS[f.regimen]||''}`,`Uso de CFDI: ${uso||f.uso||'G03'} - ${USOS[uso||f.uso||'G03']||''}`,f.correo?`Correo: ${f.correo}`:''].filter(Boolean).join('\n')}
+const fmtNss=n=>{const d=String(n||'').replace(/\D/g,'');return d.length===11?d.slice(0,2)+' '+d.slice(2,4)+' '+d.slice(4,6)+' '+d.slice(6,10)+' '+d.slice(10):d||'—'};
+function textoImss(x){return ['Datos IMSS',`Nombre: ${x.nombre}`,`NSS: ${x.nss}`,x.curp?`CURP: ${x.curp}`:'',x.umf?`UMF: ${x.umf}`:'',x.consultorio?`Consultorio: ${x.consultorio}${x.turno?' ('+x.turno+')':''}`:'',x.clinica?`Clínica/Hospital: ${x.clinica}`:'',x.empresa?`Patrón: ${x.empresa}${x.registro?' · Registro patronal '+x.registro:''}`:''].filter(Boolean).join('\n')}
+function formImss(id){const x=by('imss',id)||{regimen:'Obligatorio'};
+  openSheet(id?'Editar datos IMSS':'Mis datos IMSS',`<p class="hint" style="margin-top:0">Los encuentras en tu <b>constancia de vigencia</b> o en IMSS Digital.</p>`+
+   `<h3 class="fsec">Asegurado</h3>`+fI('nombre','Nombre completo',x.nombre||'','text','required autocomplete="name" style="text-transform:uppercase"')+
+   `<div class="two">${fI('nss','NSS (11 dígitos)',x.nss||'','text','required inputmode="numeric" maxlength="13" placeholder="12345678901"')}${fI('curp','CURP',x.curp||'','text','maxlength="18" style="text-transform:uppercase" placeholder="AAAA000101HGTXXX00"')}</div><p class="hint" id="imHint" style="margin-top:-6px"></p>`+
+   `<h3 class="fsec">Clínica</h3><div class="two">${fI('umf','UMF',x.umf||'','text','inputmode="numeric" placeholder="Ej. 51"')}${fI('consultorio','Consultorio',x.consultorio||'','text','placeholder="Ej. 7"')}</div>`+
+   `<div class="two">${fS('turno','Turno',[['','—'],['Matutino','Matutino'],['Vespertino','Vespertino']],x.turno||'')}${fS('regimen','Régimen',[['Obligatorio','Obligatorio'],['Voluntario','Voluntario'],['Continuación voluntaria','Continuación voluntaria'],['Estudiante','Estudiante']],x.regimen)}</div>`+
+   fI('clinica','Clínica u hospital',x.clinica||'','text','placeholder="Ej. UMF 51 León, HGZ 21"')+
+   `<h3 class="fsec">Trabajo</h3>`+fI('empresa','Patrón o empresa',x.empresa||'','text','placeholder="Ej. REYMA"')+
+   `<div class="two">${fI('registro','Registro patronal',x.registro||'','text','maxlength="11" style="text-transform:uppercase"')}${fI('alta','Fecha de alta',x.alta||'','date')}</div>`+
+   `<h3 class="fsec">Beneficiarios</h3>`+fT('benef','Uno por renglón: nombre y parentesco',x.benef||''),
+   async v=>{const nss=v.nss.replace(/\D/g,''),curp=v.curp.trim().toUpperCase();
+     if(!v.nombre.trim()){toast('Escribe tu nombre');return false}
+     if(nss.length!==11){toast('El NSS lleva 11 números');return false}
+     if(curp&&!/^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/.test(curp)){toast('La CURP no tiene el formato correcto (18 caracteres)');return false}
+     await put('imss',{...x,id,nombre:v.nombre.trim().toUpperCase(),nss,curp,umf:v.umf.trim(),consultorio:v.consultorio.trim(),turno:v.turno,regimen:v.regimen,clinica:v.clinica.trim(),empresa:v.empresa.trim(),registro:v.registro.trim().toUpperCase(),alta:v.alta,benef:v.benef.trim()});toast('Datos del IMSS guardados')},
+   {onDel:id?async()=>{await del('imss',id);toast('Datos eliminados',async()=>put('imss',x))}:null,
+    after:sh=>{const n=sh.querySelector('#f_nss'),c=sh.querySelector('#f_curp'),h=sh.querySelector('#imHint');const u=()=>{n.value=n.value.replace(/\D/g,'');const d=n.value,cv=c.value.toUpperCase();h.innerHTML=[d?(d.length===11?'<b class="pos">NSS correcto</b>':`<b class="neg">NSS: ${d.length} de 11</b>`):'',cv?(/^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/.test(cv)?'<b class="pos">CURP correcta</b>':`<b class="neg">CURP: ${cv.length} de 18</b>`):''].filter(Boolean).join(' · ')};n.addEventListener('input',u);c.addEventListener('input',u);u()}})}
 function formFiscal(id){const f=by('fiscal',id)||{regimen:'605',uso:'D01'};const corto=t=>t.length>34?t.slice(0,32).trim()+'…':t;
   openSheet(id?'Editar datos fiscales':'Mis datos fiscales',`<p class="hint" style="margin-top:0">Cópialos tal cual vienen en tu <b>Constancia de Situación Fiscal</b>; si no coinciden, el proveedor no podrá timbrar la factura.</p>`+
    `<h3 class="fsec">Identidad</h3>`+
@@ -1145,7 +1180,7 @@ const A={
     ui.fe='todas';render();toast(`Listo: ${n} proceso(s) convertidos en tareas`)},
   setEstado:async e=>{const t=curT();if(t&&t.estado!==e){const n={...t,estado:e};await put('tareas',n);if(e==='hecha')toast('¡Tarea hecha!')}},
   editArt:id=>formArt(id),comprarArt:id=>formComprar(id),deshacerArt:id=>deshacerArt(id),
-  editFiscal:id=>formFiscal(id),
+  editFiscal:id=>formFiscal(id),editImss:id=>formImss(id),copiarImss:id=>{const x=by('imss',id);if(x)return copiarTexto(textoImss(x),'Datos del IMSS copiados')},
   copiarFiscal:(id,b)=>{const f=by('fiscal',id);if(f)return copiarTexto(textoFiscal(f,b.dataset.u),'Datos fiscales copiados')},
   facEstado:async(id,b)=>{const m=by('movimientos',id);if(m?.factura){const prev=m.factura;await put('movimientos',{...m,factura:{...m.factura,estado:b.dataset.e}});toast(b.dataset.e==='recibida'?'Factura marcada como recibida':'Factura marcada como pedida',async()=>put('movimientos',{...m,factura:prev}))}},
   bioOn:()=>bioOn(),bioUnlock:()=>bioUnlock(),bioOff:async()=>{if(await putCfg({bio:null})){toast('Huella quitada');render()}},

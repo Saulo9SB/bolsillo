@@ -37,7 +37,7 @@ const pad = n => String(n).padStart(2, '0');
 const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 function leer(store) {
   return new Promise(res => {
-    const r = indexedDB.open('bolsillo', 1);
+    const r = indexedDB.open('bolsillo');
     r.onerror = () => res([]);
     r.onupgradeneeded = () => { r.transaction.abort(); res([]); };
     r.onsuccess = () => {
