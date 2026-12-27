@@ -718,10 +718,10 @@ function formCuenta(id){const c=by('cuentas',id)||{tipo:'debito',color:'#2e6f8e'
    fS('tipo','Tipo',Object.entries(TIPOS),c.tipo)+
    `<div id="noCred">${fM('saldoInicial','Saldo inicial',c.tipo!=='credito'?(c.saldoInicial??''):'')}<p class="hint">Lo que tenías antes de empezar a registrar. En una inversión, lo que llevas aportado.</p></div>
     <div id="siCred">${fM('deuda','Deuda actual',c.tipo==='credito'||c.tipo==='prestamo'?(c.saldoInicial??''):'')}<div id="soloTdc">${fM('limite','Límite de crédito',c.limite??'')}<div class="two">${fI('diaCorte','Día de corte',c.diaCorte||'','number','inputmode="numeric" min="1" max="31"')}${fI('diaPago','Día límite de pago',c.diaPago||'','number','inputmode="numeric" min="1" max="31"')}</div></div></div>`+
-   fS('color','Color',COLORES,c.color)+(ultEfe(c)?'<p class="hint">Tu cuenta de efectivo siempre existe: puedes cambiarle el nombre o el saldo, pero no eliminarla.</p>':''),
+   (ultEfe(c)?'<p class="hint">Tu cuenta de efectivo siempre existe: puedes cambiarle el nombre o el saldo, pero no eliminarla.</p>':''),
    async v=>{if(!v.nombre.trim()){toast('Ponle un nombre');return false}
      if(ultEfe(c)&&v.tipo!=='efectivo'){toast('Siempre debe existir una cuenta de efectivo');return false}
-     const o={...c,id,nombre:v.nombre.trim(),tipo:v.tipo,color:v.color};
+     const o={...c,id,nombre:v.nombre.trim(),tipo:v.tipo,color:c.color&&c.color!=='#2e6f8e'?c.color:COLORES[S.cuentas.length%COLORES.length][0]};
      if(v.tipo==='prestamo'){o.saldoInicial=num(v.deuda);delete o.limite;delete o.diaCorte;delete o.diaPago}else if(v.tipo==='credito'){o.saldoInicial=num(v.deuda);o.limite=num(v.limite);o.diaCorte=+v.diaCorte||'';o.diaPago=+v.diaPago||''}else{o.saldoInicial=num(v.saldoInicial);delete o.limite;delete o.diaCorte;delete o.diaPago}
      await put('cuentas',o);toast('Cuenta guardada')},
    {extra:id&&c.tipo==='inversion'?`<button type="button" class="btn ghost" data-a="valorInv" data-id="${esc(id)}">Actualizar valor</button>`:'',onDel:id&&!ultEfe(c)?async()=>{const n=S.movimientos.filter(m=>m.cuentaId===id||m.destinoId===id).length;if(n){toast(`Tiene ${n} movimiento(s). Bórralos o muévelos primero.`);return}if(await ask(`Se eliminará la cuenta “${c.nombre}”.`)){await del('cuentas',id);toast('Cuenta eliminada')}}:null,
@@ -746,9 +746,9 @@ function formProg(id){const p=by('programados',id)||{tipo:'salida',frecuencia:'m
 
 /* catálogos simples */
 function formSimple(c,id){const o=by(c,id)||{color:'#2e6f8e'};const L={categorias:'categoría',fuentes:'fuente de ingreso',tiendas:'proveedor'}[c];
-  openSheet((id?'Editar ':c==='tiendas'?'Nuevo ':'Nueva ')+L,fI('nombre','Nombre',o.nombre||'','text','required autocomplete="off"'+(c==='tiendas'?' placeholder="Ej. Tacos Güeros, Walmart, Oxxo"':''))+(c==='categorias'?fS('color','Color',COLORES,o.color):'')+
+  openSheet((id?'Editar ':c==='tiendas'?'Nuevo ':'Nueva ')+L,fI('nombre','Nombre',o.nombre||'','text','required autocomplete="off"'+(c==='tiendas'?' placeholder="Ej. Tacos Güeros, Walmart, Oxxo"':''))+''+
     (c==='tiendas'?fS('conceptoId','Concepto',oC('conceptos','Sin concepto'),o.conceptoId)+fS('categoriaId','Categoría de gasto',oC('categorias','Sin categoría'),o.categoriaId)+`<p class="hint">Al elegir este proveedor en una tarea o un movimiento, se llenan solos el concepto y la categoría.</p>`:''),
-   async v=>{if(!v.nombre.trim()){toast('Ponle un nombre');return false}const r={...o,id,nombre:v.nombre.trim()};if(c==='categorias')r.color=v.color;else delete r.color;if(c==='tiendas'){r.conceptoId=v.conceptoId||'';r.categoriaId=v.categoriaId||''}await put(c,r)},
+   async v=>{if(!v.nombre.trim()){toast('Ponle un nombre');return false}const r={...o,id,nombre:v.nombre.trim()};if(c==='categorias')r.color=o.color||COLORES[S.categorias.length%COLORES.length][0];else delete r.color;if(c==='tiendas'){r.conceptoId=v.conceptoId||'';r.categoriaId=v.categoriaId||''}await put(c,r)},
    {onDel:id?async()=>{if(await ask(`Se eliminará “${o.nombre}”. Sus movimientos se quedan sin ${L}.`)){await del(c,id)}}:null,
     after:sh=>{const cs=sh.querySelector('#f_conceptoId'),ca=sh.querySelector('#f_categoriaId');if(cs&&ca)cs.onchange=()=>{const x=by('conceptos',cs.value);if(x?.categoriaId)ca.value=x.categoriaId}}})}
 function formPres(id){const p=by('presupuestos',id)||{};
