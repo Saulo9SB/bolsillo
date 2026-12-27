@@ -11,7 +11,7 @@ def money(s): return float(re.sub(r'[^0-9.\-]','',s.replace('−','-')) or 0)
 async def W(pg,t=250): await pg.wait_for_timeout(t)
 async def nav(pg,v):
     await pg.click('#burger'); await W(pg,300)
-    g={'procesos':'proc','entradas':'proc','abonos':'proc','prestamos':'proc','inventario':'cons','movimientos':'cons','facturados':'cons','catalogos':'cat'}.get(v)
+    g={'procesos':'proc','entradas':'proc','tarjetas':'proc','abonos':'proc','prestamos':'proc','inventario':'cons','movimientos':'cons','facturados':'cons','catalogos':'cat'}.get(v)
     if g and await pg.get_attribute(f'#g_{g}','aria-expanded')!='true': await pg.click(f'#g_{g}'); await W(pg,150)
     if v=='catalogos': await pg.click('#drawer [data-a=navCat][data-id=cuentas]')
     elif v in ('inventario','facturados'):
@@ -62,7 +62,7 @@ async def main():
             for n,tp,s,d,l in [('Mercado Pago','monedero','0',None,None),('DiDi Card','credito',None,'2000','8000')]: await cuenta(pg,n,tp,s,d,l)
             await nav(pg,'inicio')
             ok('Inicio sin pasos iniciales ni botón de nueva cuenta', await pg.locator('#main .steps').count()==0 and await pg.locator('#main [data-a=editCuenta]:not([data-id])').count()==0)
-            ok('Sin barra inferior; menú hamburguesa con secciones', await pg.locator('nav.nav').count()==0 and await pg.locator('#drawer [data-a=nav]').count()==6 and await pg.locator('#drawer [data-a=navCat]').count()==6)
+            ok('Sin barra inferior; menú hamburguesa con secciones', await pg.locator('nav.nav').count()==0 and await pg.locator('#drawer [data-a=nav]').count()==7 and await pg.locator('#drawer [data-a=navCat]').count()==6)
             ok('Carrusel de cuentas con navegación', await pg.locator('#accCar > button').count()==3 and await pg.locator('[data-a=accMove]').count()==2)
             await cat(pg,'cuentas'); await pg.click('#main [data-a=editCuenta][data-id]:has-text("Efectivo")'); await W(pg)
             ok('Efectivo siempre existe y no se puede eliminar', await pg.locator('#sheet [data-a=sheetDel]').count()==0); await pg.click('#sheet [data-a=close] >> nth=0'); await W(pg)
@@ -127,6 +127,9 @@ async def main():
             await nav(pg,'prestamos'); await nav(pg,'prestamos'); ok('Préstamos muestra Abonar y el abono hecho', await pg.locator('#main [data-a=pagarPrest]').count()>=1 and 'Abono' in await pg.inner_text('#main'))
             await pg.click('#main [data-a=pagarPrest] >> nth=0'); await W(pg,400); await pg.click('#sOk'); await W(pg)
             ok('Abonar desde la lista baja la deuda', abs(await saldo(pg,'DiDi Card')-2500)<.01)
+            await nav(pg,'tarjetas'); t=await pg.inner_text('#main')
+            ok('Mis Tarjetas muestra la tarjeta, su préstamo y el pago sin intereses', 'DiDi Card' in t and 'pago sin intereses' in t.lower() and await pg.locator('#main [data-a=pagarTarjeta]').count()==1)
+            await pg.click('#main [data-a=pagarTarjeta]'); await W(pg,300); ok('Pagar Tarjeta abre con monto sugerido', await pg.locator('#sheet #f_monto').count()==1); await pg.click('#sheet [data-a=close] >> nth=0'); await W(pg)
             # inversión
             await cuenta(pg,'GBM','inversion','5000'); await W(pg)
             await pg.click('[data-a=valorInv]'); await W(pg,400); await pg.fill('#f_valor','5300'); await pg.click('#sOk'); await W(pg)
