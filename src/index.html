@@ -348,6 +348,7 @@ body{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
 .artrow{flex-wrap:wrap;row-gap:8px}.artrow>.grow{flex:1 1 55%;min-width:55%}.artrow>.amt{margin-left:auto}
 .prods{margin:22px 0 18px;padding-top:16px;border-top:1px solid var(--line)}.prods h3{font-size:15px;font-weight:650;margin:0 0 10px}.prods h3 span{color:var(--mut);font-weight:500}.prods .row{gap:12px;padding:12px 14px}.prods .row .amt{margin-left:auto}
 .sheet footer{margin-top:8px;padding-top:14px!important;border-top:1px solid var(--line);box-shadow:0 -8px 16px -12px rgba(0,0,0,.18)}
+.setrow{flex-wrap:wrap;row-gap:10px}.setrow>.grow{flex:1 1 60%;min-width:60%}.setbtns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 </style>
 <script>
 {
@@ -382,6 +383,7 @@ function proxDia(day){const t=new Date(),mk=(y,m)=>new Date(y,m,Math.min(day,new
 const enDias=d=>d<0?`vencido hace ${-d} día${d===-1?'':'s'}`:d===0?'hoy':d===1?'mañana':`en ${d} días`;
 
 /* ---------- estado ---------- */
+const VERSION='2026-12-26';
 const COLS=['cuentas','movimientos','procesos','tareas','programados','categorias','fuentes','tiendas','presupuestos','conceptos','inventario','prestamos','fiscal'];
 const S={};COLS.forEach(c=>S[c]=[]);
 let cfg={},cfgReal=false,booted=false,base=null,assets=null,dl=null,local=false,unlocked=false;
@@ -642,13 +644,20 @@ function vCatalogos(solo){
     h+=S.conceptos.length?`<div class="list">${[...S.conceptos].sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'')).map(x=>{const u=usoConc(x,k);return `<button class="row" data-a="editConc" data-id="${esc(x.id)}"><span class="grow"><span class="t">${esc(x.nombre)}</span><span class="s">${x.tipo==='entrada'?'Ingreso':'Gasto'}${u?' · este mes':''}</span></span>${u?`<span class="amt">${money(u)}</span>`:''}</button>`}).join('')}</div>`:`<p class="empty">Sin conceptos todavía. Toca “Nuevo” para crear el primero.</p>`}
   else if(c==='presupuestos'){h+=`<div class="acts" style="margin:0 0 12px"><button class="btn pri" data-a="editPres">Nuevo</button></div>`;
     h+=S.presupuestos.length?`<div class="list">${S.presupuestos.map(p=>{const g=gastoCat(p.categoriaId,k),m=num(p.monto),pct=m?Math.min(100,g/m*100):0;return `<button class="row" data-a="editPres" data-id="${esc(p.id)}" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span class="t">${esc(nom('categorias',p.categoriaId)||'Sin categoría')}</span><span class="amt ${g>m?'neg':''}">${money(g)} <span class="mut">de ${money(m)}</span></span></div><div class="meter ${mcls(g,m)}"><i style="width:${pct.toFixed(1)}%"></i></div></button>`}).join('')}</div>`:`<p class="empty">Pon un tope mensual por categoría y verás en Inicio cuánto llevas.</p>`}
-  else{h+=`<div class="list">
-    <div class="row" style="cursor:default"><span class="grow"><span class="t">PIN de bloqueo</span><span class="s">${cfg.pin?'Activado: se pide al abrir la app.':'Desactivado.'} Protege la pantalla al abrir la app.</span></span><button class="btn sm" data-a="pin">${cfg.pin?'Cambiar':'Activar'}</button>${cfg.pin?'<button class="btn sm ghost" data-a="pinOff">Quitar</button>':''}</div>
-    ${idb&&window.PublicKeyCredential?`<div class="row" style="cursor:default"><span class="grow"><span class="t">Huella o rostro</span><span class="s">${cfg.bio?'Activado: desbloquea con tu huella; el PIN queda de respaldo.':cfg.pin?'Usa la huella de tu teléfono en lugar del PIN.':'Primero activa el PIN, que sirve de respaldo.'}</span></span>${cfg.pin?`<button class="btn sm" data-a="bioOn">${cfg.bio?'Volver a registrar':'Activar'}</button>`:''}${cfg.bio?'<button class="btn sm ghost" data-a="bioOff">Quitar</button>':''}</div>`:''}
-    ${idb&&'Notification' in window?`<div class="row" style="cursor:default"><span class="grow"><span class="t">Avisos en el teléfono</span><span class="s">${Notification.permission==='granted'?'Activados: te aviso de pagos y tareas vencidas o de hoy.':Notification.permission==='denied'?'Bloqueados en los ajustes del teléfono.':'Recibe un aviso de pagos y tareas vencidas o de hoy.'}</span></span>${Notification.permission==='default'?'<button class="btn sm" data-a="notifOn">Activar</button>':''}${Notification.permission==='granted'?'<button class="btn sm ghost" data-a="notifTest">Probar</button>':''}</div>`:''}
-    <div class="row" style="cursor:default"><span class="grow"><span class="t">Respaldo</span><span class="s">Descarga todo a un archivo .json o restaura uno anterior.</span></span>${dl?'<button class="btn sm" data-a="exportar">Descargar</button>':''}<label class="btn sm ghost" style="display:inline-grid;place-items:center">Restaurar<input type="file" accept="application/json,.json" id="impIn" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
-    <div class="row" style="cursor:default"><span class="grow"><span class="t">Calendario</span><span class="s">Descarga tus pagos programados como .ics para importarlos en Google Calendar.</span></span>${dl?'<button class="btn sm" data-a="ics">Descargar .ics</button>':''}</div>
-    <div class="row" style="cursor:default"><span class="grow"><span class="t">Dónde se guardan tus datos</span><span class="s">${local?'Modo temporal: no hay almacenamiento, se pierde al cerrar.':idb?'En este teléfono, sin internet. Descarga un respaldo de vez en cuando: si borras la app o los datos del navegador, se pierden.':'En tu espacio privado dentro de Claude: solo tú los ves. Para pasarlos a la app instalada, descarga el respaldo y restáuralo allá.'} ${S.movimientos.length} movimientos · ${S.tareas.length} tareas.</span></span></div></div>`}
+  else{const row=(t,sub,btns)=>`<div class="row setrow" style="cursor:default"><span class="grow"><span class="t">${t}</span><span class="s">${sub}</span></span>${btns?`<span class="setbtns">${btns}</span>`:''}</div>`;
+    const ur=cfg.ultResp||'',dR=ur?-dias(ur):null,viejo=!ur||dR>30;
+    const nProd=S.tiendas.reduce((a,t)=>a+(t.productos||[]).length,0);
+    h+=`<div class="sh"><h2>Seguridad</h2></div><div class="list">`+
+      row('PIN de Bloqueo',cfg.pin?'<b class="pos">Activado.</b> Se pide al abrir la app.':'Desactivado. Protege tus datos al abrir la app.',`<button class="btn sm ${cfg.pin?'':'pri'}" data-a="pin">${cfg.pin?'Cambiar':'Activar'}</button>${cfg.pin?'<button class="btn sm ghost" data-a="pinOff">Quitar</button>':''}`)+
+      (idb&&window.PublicKeyCredential?row('Huella o Rostro',cfg.bio?'<b class="pos">Activado.</b> El PIN queda de respaldo.':cfg.pin?'Desbloquea con tu huella en lugar del PIN.':'Primero activa el PIN, que sirve de respaldo.',cfg.pin?`<button class="btn sm" data-a="bioOn">${cfg.bio?'Volver a registrar':'Activar'}</button>${cfg.bio?'<button class="btn sm ghost" data-a="bioOff">Quitar</button>':''}`:''):'')+`</div>`;
+    if(idb&&'Notification' in window)h+=`<div class="sh" style="margin-top:22px"><h2>Avisos</h2></div><div class="list">`+
+      row('Avisos en el Teléfono',Notification.permission==='granted'?'<b class="pos">Activados.</b> Te aviso de pagos programados, tarjetas, préstamos y tareas vencidas o de hoy.':Notification.permission==='denied'?'Bloqueados en los ajustes del teléfono. Permítelos para Bolsillo desde ahí.':'Recibe un aviso de pagos, tarjetas, préstamos y tareas del día.',Notification.permission==='default'?'<button class="btn sm pri" data-a="notifOn">Activar</button>':Notification.permission==='granted'?'<button class="btn sm ghost" data-a="notifTest">Probar</button>':'')+`</div>`;
+    h+=`<div class="sh" style="margin-top:22px"><h2>Tus Datos</h2></div><div class="list">`+
+      row('Respaldo',`${ur?`Último respaldo: ${esc(fCorta(ur))}.`:'Aún no descargas ningún respaldo.'}${viejo?' <b class="neg">Te recomiendo descargar uno.</b>':''} Guárdalo en tu Drive o correo; con él recuperas todo en otro teléfono.`,`${dl?`<button class="btn sm ${viejo?'pri':''}" data-a="exportar">Descargar</button>`:''}<label class="btn sm ghost" style="display:inline-grid;place-items:center">Restaurar<input type="file" accept="application/json,.json" id="impIn" style="position:absolute;opacity:0;width:1px;height:1px"></label>`)+
+      row('Dónde se Guardan',local?'Modo temporal: no hay almacenamiento, se pierde al cerrar.':idb?'En este teléfono, funciona sin internet. Si borras la app o los datos del navegador, se pierden: por eso el respaldo.':'En tu espacio privado dentro de Claude: solo tú los ves. Para pasarlos a la app instalada, descarga el respaldo y restáuralo allá.','')+
+      `</div><div class="trio" style="margin-top:12px"><div><b>${S.movimientos.length}</b><span>Transacciones</span></div><div><b>${S.tareas.length}</b><span>Tareas</span></div><div><b>${S.cuentas.length}</b><span>Cuentas</span></div></div><div class="trio" style="margin-top:10px"><div><b>${S.tiendas.length}</b><span>Proveedores</span></div><div><b>${nProd}</b><span>Precios</span></div><div><b>${S.programados.length}</b><span>Pagos Programados</span></div></div>`;
+    h+=`<div class="sh" style="margin-top:22px"><h2>Acerca de</h2></div><div class="list">`+
+      row('Bolsillo','Finanzas y tareas en tu bolsillo. Versión del '+esc(fCorta(VERSION))+'.',idb&&'serviceWorker' in navigator?'<button class="btn sm ghost" data-a="buscarAct">Buscar actualización</button>':'')+`</div>`}
   return h+'</section>'}
 function mensual(p){const m=num(p.monto);return {semanal:m*52/12,quincenal:m*2,bimestral:m/2,anual:m/12}[p.frecuencia]??m}
 
@@ -1006,7 +1015,7 @@ async function delFoto(fid){const t=curT();if(!t)return;if(!await ask('Se quitar
 
 /* respaldo */
 async function exportar(){if(!dl)return;const out={app:'Bolsillo',version:1,exportado:new Date().toISOString(),datos:{}};COLS.forEach(c=>out.datos[c]=S[c]);
-  try{await dl.save({filename:`bolsillo-respaldo-${hoy()}.json`,data:JSON.stringify(out,null,1)});toast('Respaldo descargado')}catch(e){toast(e?.code==='declined'?'Descarga cancelada':e?.code==='host_unavailable'?'Esta app no puede guardar archivos: abre Bolsillo en el navegador para descargar':'No se pudo descargar')}}
+  try{await dl.save({filename:`bolsillo-respaldo-${hoy()}.json`,data:JSON.stringify(out,null,1)});putCfg({ultResp:hoy()});toast('Respaldo descargado')}catch(e){toast(e?.code==='declined'?'Descarga cancelada':e?.code==='host_unavailable'?'Esta app no puede guardar archivos: abre Bolsillo en el navegador para descargar':'No se pudo descargar')}}
 async function importar(f){if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(e){toast('El archivo no es un respaldo válido');return}
   if(j?.app!=='Bolsillo'||!j.datos){toast('El archivo no es un respaldo de Bolsillo');return}
   const n=COLS.reduce((a,c)=>a+(Array.isArray(j.datos[c])?j.datos[c].length:0),0);
@@ -1057,6 +1066,7 @@ const A={
   backTarea:()=>{ui.t=null;if(ui.from==='facturados'){ui.v='compras';ui.ct='fac';ui.from=null}render()},
   delFactura:id=>delFactura(id),
   ctab:id=>{ui.ct=id;render()},
+  buscarAct:async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r){await r.update();toast('Buscando… si hay una versión nueva se carga al reabrir');setTimeout(()=>location.reload(),1500)}else toast('Ya tienes la última versión')}catch(e){toast('No se pudo buscar ahora')}},
   delProd:async(id,b)=>{const ti=by('tiendas',id);if(!ti)return;const n=b.dataset.n;await put('tiendas',{...ti,productos:(ti.productos||[]).filter(p=>p.nombre!==n)});b.closest('.row')?.remove();toast('Precio quitado')},
   openTarea:id=>{const t=by('tareas',id);ui.from=ui.v==='compras'&&ui.ct==='fac'?'facturados':null;ui.v='procesos';ui.p=t?.procesoId||null;ui.t=id;render()},
   fe:id=>{ui.fe=id;render()},
