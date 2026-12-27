@@ -40,7 +40,6 @@ async def mov(pg,tipo,monto,concepto='',cuenta=None,destino=None,cat=None):
     if not cuenta and await pg.locator('#f_cuentaId option:has-text("Mercado Pago")').count(): cuenta='Mercado Pago'
     if cuenta: await pg.select_option('#f_cuentaId',label=cuenta)
     if destino: await pg.select_option('#f_destinoId',label=destino)
-    if cat: await pg.select_option('#f_categoriaId',label=cat)
     await pg.click('#sOk'); await W(pg)
 async def saldo(pg,nombre):
     await cat(pg,'cuentas')
@@ -61,10 +60,9 @@ async def main():
             ok('Service worker registrado', await pg.evaluate("navigator.serviceWorker.getRegistration().then(r=>!!r)"))
             # cuentas y saldos
             for n,tp,s,d,l in [('Mercado Pago','monedero','0',None,None),('DiDi Card','credito',None,'2000','8000')]: await cuenta(pg,n,tp,s,d,l)
-            for n in ['Comida','Transporte']: await categoria(pg,n)
             await nav(pg,'inicio')
             ok('Inicio sin pasos iniciales ni botón de nueva cuenta', await pg.locator('#main .steps').count()==0 and await pg.locator('#main [data-a=editCuenta]:not([data-id])').count()==0)
-            ok('Sin barra inferior; menú hamburguesa con secciones', await pg.locator('nav.nav').count()==0 and await pg.locator('#drawer [data-a=nav]').count()==6 and await pg.locator('#drawer [data-a=navCat]').count()==7)
+            ok('Sin barra inferior; menú hamburguesa con secciones', await pg.locator('nav.nav').count()==0 and await pg.locator('#drawer [data-a=nav]').count()==6 and await pg.locator('#drawer [data-a=navCat]').count()==6)
             ok('Carrusel de cuentas con navegación', await pg.locator('#accCar > button').count()==3 and await pg.locator('[data-a=accMove]').count()==2)
             await cat(pg,'cuentas'); await pg.click('#main [data-a=editCuenta][data-id]:has-text("Efectivo")'); await W(pg)
             ok('Efectivo siempre existe y no se puede eliminar', await pg.locator('#sheet [data-a=sheetDel]').count()==0); await pg.click('#sheet [data-a=close] >> nth=0'); await W(pg)
@@ -110,14 +108,14 @@ async def main():
             ok('Regresar vuelve a Facturados', 'Mis Compras' in await pg.inner_text('#main h1') and await pg.get_attribute('#main [data-a=ctab][data-id=fac]','aria-pressed')=='true')
             await cat(pg,'fiscal'); ok('Facturas del año incluye tareas facturadas', 'Arreglar puerta' in await pg.inner_text('#main') and 'Con Factura' in await pg.inner_text('#main'))
             # tienda con concepto y categoría → tarea → compra → dashboard
-            await cat(pg,'conceptos'); await pg.click('#main [data-a=editConc]'); await W(pg); await pg.fill('#f_nombre','Tacos'); await pg.select_option('#f_categoriaId',label='Comida'); await pg.click('#sOk'); await W(pg)
+            await cat(pg,'conceptos'); await pg.click('#main [data-a=editConc]'); await W(pg); await pg.fill('#f_nombre','Tacos'); await pg.click('#sOk'); await W(pg)
             await cat(pg,'tiendas'); await pg.click('#main [data-a=editSimple]'); await W(pg); await pg.fill('#f_nombre','Tacos Güeros'); await pg.select_option('#f_conceptoId',label='Tacos'); await W(pg,100)
-            ok('Tienda: al elegir concepto se pone su categoría', (await pg.eval_on_selector('#f_categoriaId','e=>e.selectedOptions[0].text'))=='Comida'); await pg.click('#sOk'); await W(pg)
+            ok('Sin catálogo de categorías', await pg.locator('#sheet #f_categoriaId').count()==0); await pg.click('#sOk'); await W(pg)
             await nav(pg,'procesos'); await nav(pg,'procesos'); await pg.click('#main [data-a=editTarea]'); await W(pg); await pg.fill('#f_titulo','Comprar tacos'); await pg.select_option('#f_tiendaId',label='Tacos Güeros'); await W(pg,100)
-            ok('Tarea muestra concepto y categoría de la tienda', 'Tacos' in await pg.inner_text('#tTienda') and 'Comida' in await pg.inner_text('#tTienda')); await pg.click('#sOk'); await W(pg)
+            ok('Tarea muestra el concepto del proveedor', 'Tacos' in await pg.inner_text('#tTienda')); await pg.click('#sOk'); await W(pg)
             await pg.click('[data-a=editArt]:has-text("Agregar")'); await W(pg); await pg.fill('#f_nombre','Tacos de tripa'); await pg.fill('#f_estimado','180'); await pg.click('#sOk'); await W(pg)
             await pg.click('[data-a=comprarArt]'); await W(pg)
-            ok('Compra hereda tienda y categoría', (await pg.eval_on_selector('#f_tiendaId','e=>e.selectedOptions[0].text'))=='Tacos Güeros' and (await pg.eval_on_selector('#f_categoriaId','e=>e.selectedOptions[0].text'))=='Comida')
+            ok('Compra hereda el proveedor', (await pg.eval_on_selector('#f_tiendaId','e=>e.selectedOptions[0].text'))=='Tacos Güeros')
             await pg.click('#sOk'); await W(pg); await nav(pg,'inicio'); await pg.click('[data-a=gx][data-id=tiendas]'); await W(pg)
             ok('Inicio agrupa el gasto por tienda', 'Tacos Güeros' in await pg.inner_text('#main'))
             await pg.click('[data-a=gx][data-id=conceptos]'); await W(pg); ok('Inicio agrupa el gasto por concepto', 'Tacos' in await pg.inner_text('#main .bars >> nth=1'))
