@@ -65,7 +65,7 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 24px}
     <button class="ditem dgrp" id="g_cons" data-a="grpToggle" data-id="cons" aria-expanded="false" aria-controls="l_cons"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Consultas</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <ul class="dcats" id="l_cons" hidden><li><button class="dcat" data-a="nav" data-id="compras">Mis Compras</button></li><li><button class="dcat" data-a="nav" data-id="movimientos">Transacciones</button></li></ul>
     <button class="ditem dgrp" id="g_cat" data-a="grpToggle" data-id="cat" aria-expanded="false" aria-controls="l_cat"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Catálogos</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="nav" data-id="tarjetas">Mis Tarjetas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos Programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Proveedores</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos Fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="imss">Datos IMSS</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
+    <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="nav" data-id="tarjetas">Mis Tarjetas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos Programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Proveedores</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos Fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="imss">Datos IMSS</button></li><li><button class="dcat" data-a="navCat" data-id="sistemas">Sistemas</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
   </nav>
 </aside>
 
@@ -364,6 +364,7 @@ body{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
 .pill.warnp{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
 .tdtrio>div{display:flex;flex-direction:column;gap:2px}.tdtrio span{order:0;font-size:12.5px}.tdtrio b{order:1}.tdtrio small{order:2;font-size:12px;color:var(--mut)}
 .okck{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--in);color:#fff;font-size:12px;font-weight:800;vertical-align:1px}.artrow:has(.okck){background:color-mix(in srgb,var(--in) 7%,var(--card))}
+.sisic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800}
 </style>
 <script>
 {
@@ -399,7 +400,7 @@ const enDias=d=>d<0?`vencido hace ${-d} día${d===-1?'':'s'}`:d===0?'hoy':d===1?
 
 /* ---------- estado ---------- */
 const VERSION='2026-12-26';
-const COLS=['cuentas','movimientos','procesos','tareas','programados','categorias','fuentes','tiendas','presupuestos','conceptos','inventario','prestamos','fiscal','imss'];
+const COLS=['cuentas','movimientos','procesos','tareas','programados','categorias','fuentes','tiendas','presupuestos','conceptos','inventario','prestamos','fiscal','imss','sistemas'];
 const S={};COLS.forEach(c=>S[c]=[]);
 let cfg={},cfgReal=false,booted=false,base=null,assets=null,dl=null,local=false,unlocked=false;
 const ui={fi:'',qi:'',v:'inicio',p:null,t:null,cat:'cuentas',fe:'abiertas',mm:hoy().slice(0,7),mc:'',mt:''};
@@ -426,7 +427,7 @@ function toast(m,undo){const t=$('#toast');t.textContent=m;if(undo){const b=docu
 function errMsg(e){return e?.code==='quota_exceeded'?'Tu almacenamiento está lleno. Borra registros viejos o fotos.':'No se pudo guardar. Intenta de nuevo.'}
 /* almacenamiento en el teléfono (versión instalable) */
 let idb=null;const FOTO={};
-const IDB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('bolsillo',2);r.onupgradeneeded=()=>{const d=r.result;[...COLS,'cfg','fotos'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>res(idb=r.result);r.onerror=()=>rej(r.error)})},
+const IDB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('bolsillo',3);r.onupgradeneeded=()=>{const d=r.result;[...COLS,'cfg','fotos'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>res(idb=r.result);r.onerror=()=>rej(r.error)})},
   tx(s,m,f){return new Promise((res,rej)=>{const t=idb.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>res(q?.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
   all(s){return this.tx(s,'readonly',st=>st.getAll())},put(s,o){return this.tx(s,'readwrite',st=>st.put(o))},del(s,id){return this.tx(s,'readwrite',st=>st.delete(id))}};
 const fotoSrc=id=>FOTO[id]||'/_blob/'+encodeURIComponent(id);
@@ -621,7 +622,7 @@ function vMovs(){
 
 function vPrestamos(){return vCatalogos('prestamos')}
 function vCatalogos(solo){
-  const T={cuentas:'Cuentas',programados:'Pagos Programados',conceptos:'Conceptos',tiendas:'Proveedores',fiscal:'Datos Fiscales',imss:'Datos IMSS',ajustes:'Ajustes'};
+  const T={cuentas:'Cuentas',programados:'Pagos Programados',conceptos:'Conceptos',tiendas:'Proveedores',fiscal:'Datos Fiscales',imss:'Datos IMSS',sistemas:'Sistemas',ajustes:'Ajustes'};
   if(!solo&&!T[ui.cat])ui.cat='cuentas';
   let h=solo?`<section><p class="kick">Planificación</p><h1>Préstamos</h1></section><section class="sec">`:`<section><p class="kick">Catálogos</p><h1>${esc(T[ui.cat])}</h1></section><section class="sec">`;
   const c=solo||ui.cat,k=hoy().slice(0,7);
@@ -651,6 +652,7 @@ function vCatalogos(solo){
     h+=`<div class="acts" style="margin:0 0 12px"><button class="btn pri" data-a="editSimple" data-id="" data-c="${c}">Nuevo</button></div>`;
     const usos=id=>S.movimientos.filter(m=>m.categoriaId===id||m.fuenteId===id||m.tiendaId===id);
     h+=S[c].length?`<div class="list">${[...S[c]].sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'')).map(x=>{const u=usos(x.id),mes=u.filter(m=>String(m.fecha).slice(0,7)===k).reduce((a,m)=>a+num(m.monto),0);return `<button class="row" data-a="editSimple" data-id="${esc(x.id)}" data-c="${c}">${c==='categorias'?dotC(x):''}<span class="grow"><span class="t">${esc(x.nombre)}</span><span class="s">${c==='tiendas'&&nom('conceptos',x.conceptoId)?esc(nom('conceptos',x.conceptoId))+' · ':''}${u.length} compra${u.length===1?'':'s'}${c==='tiendas'&&(x.productos||[]).length?` · ${x.productos.length} precio${x.productos.length===1?'':'s'} guardado${x.productos.length===1?'':'s'}`:''}</span></span>${mes?`<span class="amt">${money(mes)} <span class="mut">este mes</span></span>`:''}</button>`}).join('')}</div>`:`<p class="empty">Vacío por ahora.</p>`}
+  else if(c==='sistemas'){h+=vSistemas()}
   else if(c==='imss'){const xs=S.imss;
     h+=`<div class="sh"><h2>Mis Datos del IMSS</h2><button class="btn sm ${xs.length?'ghost':'pri'}" data-a="editImss">Nuevo</button></div>`;
     h+=xs.length?xs.map(x=>`<div class="pan fcard"><div class="fhead"><b>${esc(x.nombre)}</b><button class="btn sm ghost" data-a="editImss" data-id="${esc(x.id)}">Editar</button></div>
@@ -946,6 +948,42 @@ function pagarPrest(id){const x=by('prestamos',id);if(!x)return;const i=prestInf
      const liq=k>=num(x.plazo);await put('prestamos',{...x,pagados:k,capPagado:Math.round((num(x.capPagado??i.capC*num(x.pagados))+cap)*100)/100,proximaFecha:liq?'':sig(x.proximaFecha||hoy(),x.frecuencia),estado:liq?'liquidado':'activo',ultimoPago:v.fecha||hoy()});
      toast(liq?'¡Préstamo liquidado!':`Cuota ${k} registrada`)},{ok:'Registrar pago',after:sh=>{const mo=sh.querySelector('#f_monto'),ct=sh.querySelector('#f_cuentaId'),h=sh.querySelector('#ppHint'),u=()=>{const a=num(mo.value),sa=saldo(ct.value);h.innerHTML=a>sa+0.009?'<b class="neg">No te alcanza en esa cuenta.</b>':''};mo.addEventListener('input',u);ct.addEventListener('change',u);u()}}),60)}
 function textoFiscal(f,uso){return [`Datos para factura`,`Nombre o razón social: ${f.nombre}`,`RFC: ${f.rfc}`,`Código postal: ${f.cp}`,`Régimen fiscal: ${f.regimen} - ${REGS[f.regimen]||''}`,`Uso de CFDI: ${uso||f.uso||'G03'} - ${USOS[uso||f.uso||'G03']||''}`,f.correo?`Correo: ${f.correo}`:''].filter(Boolean).join('\n')}
+/* ---------- bóveda de contraseñas (Sistemas) ---------- */
+let vKey=null,vTimer=0;
+const vb64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),ub64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const vMeta=()=>S.sistemas.find(x=>x.id==='vault');
+const vCuentas=()=>S.sistemas.filter(x=>x.id!=='vault');
+async function vDerive(pass,salt,it){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function vEnc(key,txt){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(txt));return{iv:vb64(iv),ct:vb64(ct)}}
+async function vDec(key,o){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.iv)},key,ub64(o.ct));return new TextDecoder().decode(pt)}
+function vTouch(){clearTimeout(vTimer);vTimer=setTimeout(()=>{vKey=null;if(ui.v==='catalogos'&&ui.cat==='sistemas')render()},5*60*1000)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&vKey){vKey=null;clearTimeout(vTimer)}});
+function vSistemas(){const m=vMeta(),cs=vCuentas().sort((a,b)=>(a.red||'').localeCompare(b.red||'')||(a.usuario||'').localeCompare(b.usuario||''));
+  if(!window.crypto?.subtle)return `<p class="empty">Este navegador no permite cifrar. Abre Bolsillo desde la app instalada o desde https.</p>`;
+  let h='';
+  if(!m)return `<div class="pan" style="padding:18px"><h3 style="margin:0 0 6px;font-size:17px">Crea tu clave maestra</h3><p class="hint" style="margin:0 0 12px">Tus contraseñas se guardan <b>cifradas</b>. Para verlas o copiarlas escribes tu clave maestra. <b class="neg">Si la olvidas no hay forma de recuperarlas</b>, así que apúntala en un lugar seguro.</p><button class="btn pri" data-a="vCrear">Crear clave maestra</button></div>`;
+  h+=`<div class="sh"><h2>Mis Cuentas <span class="mut" style="font-weight:500;font-size:15px">(${cs.length})</span></h2><button class="btn sm pri" data-a="editSis">Nueva</button></div>`;
+  h+=`<div class="alert" style="margin:0 0 12px;${vKey?'background:color-mix(in srgb,var(--in) 12%,transparent);color:var(--in)':''}"><span>${vKey?'<b style="color:inherit">Desbloqueado.</b> Se bloquea solo en 5 minutos o al salir de la app.':'<b>Bloqueado.</b> Escribe tu clave maestra para ver o copiar contraseñas.'}</span><button class="btn sm" data-a="${vKey?'vBloquear':'vAbrir'}">${vKey?'Bloquear':'Desbloquear'}</button></div>`;
+  h+=cs.length?`<div class="list">${cs.map(x=>`<div class="row setrow" style="cursor:default"><span class="sisic" style="background:${colorDe(x.red||'?')}">${esc((x.red||'?')[0].toUpperCase())}</span><button class="rowb" data-a="editSis" data-id="${esc(x.id)}" style="flex:1 1 55%;min-width:55%;text-align:left"><span class="grow"><span class="t">${esc(x.red||'Cuenta')}</span><span class="s">${esc(x.usuario||x.correo||'sin usuario')}${x.correo&&x.usuario?' · '+esc(x.correo):''}</span></span></button><span class="setbtns"><button class="btn sm ghost" data-a="sisUser" data-id="${esc(x.id)}">Usuario</button>${x.pw?`<button class="btn sm ${vKey?'pri':'ghost'}" data-a="sisPw" data-id="${esc(x.id)}">Contraseña</button>`:''}${x.url?`<a class="btn sm ghost" style="display:inline-grid;place-items:center;text-decoration:none" href="${esc(x.url)}" target="_blank" rel="noopener">Abrir</a>`:''}</span></div>`).join('')}</div>`:`<p class="empty">Aún no tienes cuentas. Toca “Nueva” para agregar Facebook, Instagram, TikTok…</p>`;
+  h+=`<div class="acts" style="margin-top:16px"><button class="btn sm ghost" data-a="vCambiar">Cambiar clave maestra</button></div><p class="hint" style="font-size:12.5px">Las contraseñas se cifran en tu dispositivo con AES-256 antes de guardarse; ni el respaldo las tiene legibles. Al copiar una contraseña, se borra del portapapeles a los 30 segundos.</p>`;
+  return h}
+const REDES={Facebook:'https://www.facebook.com',Instagram:'https://www.instagram.com',TikTok:'https://www.tiktok.com',X:'https://x.com',YouTube:'https://www.youtube.com',LinkedIn:'https://www.linkedin.com',WhatsApp:'https://web.whatsapp.com',Telegram:'https://web.telegram.org',Gmail:'https://mail.google.com',Outlook:'https://outlook.live.com',GitHub:'https://github.com',Pinterest:'https://www.pinterest.com',Snapchat:'https://www.snapchat.com',Twitch:'https://www.twitch.tv',Discord:'https://discord.com'};
+function vPedir(titulo,cb){openSheet(titulo,`<p class="hint" style="margin-top:0">Escribe tu clave maestra.</p>`+fI('mk','Clave maestra','','password','autocomplete="current-password" required'),async v=>{const m=vMeta();try{const k=await vDerive(v.mk,ub64(m.salt),m.it);await vDec(k,m.check);vKey=k;vTouch();toast('Desbloqueado');setTimeout(()=>cb?.(),150)}catch(e){toast('Clave maestra incorrecta');return false}},{ok:'Desbloquear'})}
+async function vConLlave(cb){if(vKey){vTouch();return cb()}vPedir('Desbloquear',cb)}
+function genPass(n=16){const ch='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?';const r=crypto.getRandomValues(new Uint32Array(n));return [...r].map(x=>ch[x%ch.length]).join('')}
+function formSis(id){const x=by('sistemas',id)||{};const go=async()=>{let pw='';if(x.pw){try{pw=await vDec(vKey,x.pw)}catch(e){}}
+  openSheet(id?'Editar cuenta':'Nueva cuenta',
+   `<label class="f"><span>Red o sistema</span><input id="f_red" name="red" list="dlRedes" value="${esc(x.red||'')}" required autocomplete="off" placeholder="Ej. Instagram, Facebook, Gmail"><datalist id="dlRedes">${Object.keys(REDES).map(r=>`<option value="${r}">`).join('')}</datalist></label>`+
+   `<div class="two">${fI('usuario','Usuario',x.usuario||'','text','autocomplete="off" autocapitalize="none" placeholder="@usuario"')}${fI('correo','Correo',x.correo||'','email','autocomplete="off" placeholder="correo@…"')}</div>`+
+   `<label class="f"><span>Contraseña</span><span style="display:flex;gap:8px"><input id="f_pw" name="pw" type="password" value="${esc(pw)}" autocomplete="new-password" style="flex:1"><button type="button" class="btn sm ghost" data-a="pwVer" aria-label="Mostrar u ocultar">Ver</button><button type="button" class="btn sm ghost" data-a="pwGen">Generar</button></span></label><p class="hint" id="pwHint" style="margin-top:-6px"></p>`+
+   fI('url','Enlace (opcional)',x.url||'','url','placeholder="https://"')+fT('notas','Notas (preguntas de seguridad, 2FA…)',x.notas||''),
+   async v=>{if(!v.red.trim()){toast('Escribe la red o sistema');return false}if(!vKey){toast('Se bloqueó; vuelve a desbloquear');return false}
+     const o={...x,id,red:v.red.trim(),usuario:v.usuario.trim(),correo:v.correo.trim().toLowerCase(),url:v.url.trim()||REDES[v.red.trim()]||'',notas:v.notas.trim(),pw:v.pw?await vEnc(vKey,v.pw):null};
+     await put('sistemas',o);vTouch();toast('Cuenta guardada')},
+   {onDel:id?async()=>{if(await ask(`Se eliminará la cuenta de ${x.red}.`)){await del('sistemas',id);toast('Cuenta eliminada')}}:null,
+    after:sh=>{const p=sh.querySelector('#f_pw'),hh=sh.querySelector('#pwHint'),u=()=>{const v=p.value,sc=[/[a-z]/,/[A-Z]/,/\d/,/[^\w]/].filter(r=>r.test(v)).length+(v.length>=12?1:0);hh.innerHTML=!v?'':sc>=4?'<b class="pos">Contraseña fuerte</b>':sc>=3?'<b style="color:var(--warn)">Contraseña regular</b>':'<b class="neg">Contraseña débil</b>: usa 12+ caracteres con mayúsculas, números y símbolos'};p.addEventListener('input',u);u()}})};
+  vConLlave(go)}
+async function copiarSecreto(t,msg){try{await navigator.clipboard.writeText(t);toast(msg);setTimeout(async()=>{try{if((await navigator.clipboard.readText?.())===t)await navigator.clipboard.writeText('')}catch(e){try{await navigator.clipboard.writeText('')}catch(e2){}}},30000)}catch(e){toast('No se pudo copiar')}}
 const fmtNss=n=>{const d=String(n||'').replace(/\D/g,'');return d.length===11?d.slice(0,2)+' '+d.slice(2,4)+' '+d.slice(4,6)+' '+d.slice(6,10)+' '+d.slice(10):d||'—'};
 function textoImss(x){return ['Datos IMSS',`Nombre: ${x.nombre}`,`NSS: ${x.nss}`,x.curp?`CURP: ${x.curp}`:'',x.correo?`Correo: ${x.correo}`:'',x.umf?`UMF: ${x.umf}`:'',x.consultorio?`Consultorio: ${x.consultorio}${x.turno?' ('+x.turno+')':''}`:'',x.clinica?`Clínica/Hospital: ${x.clinica}`:'',x.empresa?`Patrón: ${x.empresa}${x.registro?' · Registro patronal '+x.registro:''}`:''].filter(Boolean).join('\n')}
 function formImss(id){const x=by('imss',id)||{regimen:'Obligatorio'};
@@ -1162,7 +1200,16 @@ const A={
   back:()=>{ui.p=null;ui.t=null;render()},
   backTarea:()=>{ui.t=null;if(ui.from==='facturados'){ui.v='compras';ui.ct='fac';ui.from=null}render()},
   delFactura:id=>delFactura(id),
-  ctab:id=>{ui.ct=id;render()},verTodasCtas:()=>{ui.mc='';render()},pagoRapido:v=>{const mo=$('#sheet #f_monto');if(mo){mo.value=fmtM(v);mo.dispatchEvent(new Event('input',{bubbles:true}))}},ffil:id=>{ui.ff=id;render()},
+  ctab:id=>{ui.ct=id;render()},
+  vCrear:()=>openSheet('Crear clave maestra',`<p class="hint" style="margin-top:0">Mínimo 8 caracteres. <b class="neg">Si la olvidas, tus contraseñas guardadas no se pueden recuperar.</b></p>`+fI('mk1','Clave maestra','','password','autocomplete="new-password" required')+fI('mk2','Repítela','','password','autocomplete="new-password" required'),async v=>{if(v.mk1.length<8){toast('Usa al menos 8 caracteres');return false}if(v.mk1!==v.mk2){toast('No coinciden');return false}const salt=crypto.getRandomValues(new Uint8Array(16)),it=210000,k=await vDerive(v.mk1,salt,it);await put('sistemas',{id:'vault',salt:vb64(salt),it,check:await vEnc(k,'bolsillo-ok')});vKey=k;vTouch();toast('Clave maestra creada')},{ok:'Crear'}),
+  vAbrir:()=>vPedir('Desbloquear',()=>render()),vBloquear:()=>{vKey=null;clearTimeout(vTimer);render();toast('Bloqueado')},
+  editSis:id=>formSis(id),sisUser:id=>{const x=by('sistemas',id);if(x)copiarTexto(x.usuario||x.correo||'','Usuario copiado')},
+  sisPw:id=>vConLlave(async()=>{const x=by('sistemas',id);if(!x?.pw)return;try{copiarSecreto(await vDec(vKey,x.pw),'Contraseña copiada (se borra en 30 s)');render()}catch(e){toast('No se pudo descifrar')}}),
+  pwVer:(i,b)=>{const p=$('#sheet #f_pw');if(p){p.type=p.type==='password'?'text':'password';b.textContent=p.type==='password'?'Ver':'Ocultar'}},
+  pwGen:()=>{const p=$('#sheet #f_pw');if(p){p.value=genPass();p.type='text';const vb=$('#sheet [data-a=pwVer]');if(vb)vb.textContent='Ocultar';p.dispatchEvent(new Event('input'));toast('Contraseña generada')}},
+  vCambiar:()=>vConLlave(()=>openSheet('Cambiar clave maestra',fI('mk1','Nueva clave maestra','','password','autocomplete="new-password" required')+fI('mk2','Repítela','','password','autocomplete="new-password" required'),async v=>{if(v.mk1.length<8){toast('Usa al menos 8 caracteres');return false}if(v.mk1!==v.mk2){toast('No coinciden');return false}
+    const salt=crypto.getRandomValues(new Uint8Array(16)),it=210000,nk=await vDerive(v.mk1,salt,it);for(const x of vCuentas()){if(x.pw){const t=await vDec(vKey,x.pw);await put('sistemas',{...x,pw:await vEnc(nk,t)})}}
+    await put('sistemas',{id:'vault',salt:vb64(salt),it,check:await vEnc(nk,'bolsillo-ok')});vKey=nk;vTouch();toast('Clave maestra cambiada')},{ok:'Cambiar'})),verTodasCtas:()=>{ui.mc='';render()},pagoRapido:v=>{const mo=$('#sheet #f_monto');if(mo){mo.value=fmtM(v);mo.dispatchEvent(new Event('input',{bubbles:true}))}},ffil:id=>{ui.ff=id;render()},
   buscarAct:async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r){await r.update();toast('Buscando… si hay una versión nueva se carga al reabrir');setTimeout(()=>location.reload(),1500)}else toast('Ya tienes la última versión')}catch(e){toast('No se pudo buscar ahora')}},
   addProd:async id=>{const ti=by('tiendas',id),n=($('#npNom')?.value||'').trim(),pr=num($('#npPre')?.value);if(!ti)return;if(!n){toast('Escribe el artículo');$('#npNom')?.focus();return}if(!(pr>0)){toast('Escribe el precio');$('#npPre')?.focus();return}await guardarPrecio(id,n,pr,hoy());toast('Precio guardado');setTimeout(()=>formSimple('tiendas',id),150)},
   delProd:async(id,b)=>{const ti=by('tiendas',id);if(!ti)return;const n=b.dataset.n;await put('tiendas',{...ti,productos:(ti.productos||[]).filter(p=>p.nombre!==n)});b.closest('.row')?.remove();toast('Precio quitado')},
