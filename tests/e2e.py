@@ -104,6 +104,7 @@ async def main():
             await nav(pg,'facturados'); ok('Consultas → Facturados lista la tarea', 'Arreglar puerta' in await pg.inner_text('#main .list'))
             await pg.click('[data-a=openTarea]'); await W(pg); await pg.click('[data-a=backTarea]'); await W(pg)
             ok('Regresar vuelve a Facturados', 'Facturados' in await pg.inner_text('#main h1'))
+            await cat(pg,'fiscal'); ok('Facturas del año incluye tareas facturadas', 'Arreglar puerta' in await pg.inner_text('#main') and 'Con factura' in await pg.inner_text('#main'))
             # tienda con concepto y categoría → tarea → compra → dashboard
             await cat(pg,'conceptos'); await pg.click('#main [data-a=editConc]'); await W(pg); await pg.fill('#f_nombre','Tacos'); await pg.select_option('#f_categoriaId',label='Comida'); await pg.click('#sOk'); await W(pg)
             await cat(pg,'tiendas'); await pg.click('#main [data-a=editSimple]'); await W(pg); await pg.fill('#f_nombre','Tacos Güeros'); await pg.select_option('#f_conceptoId',label='Tacos'); await W(pg,100)
