@@ -133,7 +133,7 @@ async def main():
             await pg.fill('#f_nombre','Préstamo DiDi'); await pg.fill('#f_monto','1200'); await pg.fill('#f_pago','120'); await pg.fill('#f_plazo','12'); await pg.click('#sOk'); await W(pg,400)
             await pg.click('[data-a=editPrest][data-id]'); await W(pg); await pg.click('#sheet [data-a=pagarPrest]'); await W(pg,400); await pg.click('#sOk'); await W(pg)
             ok('Cuota: deuda DiDi = 1500 + 1200 − 100 de capital', abs(await saldo(pg,'DiDi Card')-2600)<.01)
-            await nav(pg,'prestamos'); await nav(pg,'prestamos'); ok('Préstamos muestra Abonar y el abono hecho', await pg.locator('#main [data-a=pagarPrest]').count()>=1 and 'Abono' in await pg.inner_text('#main'))
+            await nav(pg,'prestamos'); await nav(pg,'prestamos'); ok('Préstamos muestra Abonar y el número de abono', await pg.locator('#main [data-a=pagarPrest]').count()>=1 and 'Abono 1 de' in await pg.inner_text('#main'))
             await pg.click('#main [data-a=pagarPrest] >> nth=0'); await W(pg,400); await pg.click('#sOk'); await W(pg)
             ok('Abonar desde la lista baja la deuda', abs(await saldo(pg,'DiDi Card')-2500)<.01)
             await nav(pg,'tarjetas'); t=await pg.inner_text('#main')
