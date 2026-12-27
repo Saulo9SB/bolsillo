@@ -57,7 +57,7 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 24px}
     <button class="ditem dgrp" id="g_cons" data-a="grpToggle" data-id="cons" aria-expanded="false" aria-controls="l_cons"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Consultas</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <ul class="dcats" id="l_cons" hidden><li><button class="dcat" data-a="nav" data-id="compras">Mis Compras</button></li><li><button class="dcat" data-a="nav" data-id="movimientos">Transacciones</button></li></ul>
     <button class="ditem dgrp" id="g_cat" data-a="grpToggle" data-id="cat" aria-expanded="false" aria-controls="l_cat"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Catálogos</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="nav" data-id="tarjetas">Mis Tarjetas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos Programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Proveedores</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos Fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="imss">Datos IMSS</button></li><li><button class="dcat" data-a="navCat" data-id="sistemas">Sistemas</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
+    <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="nav" data-id="tarjetas">Mis Tarjetas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos Programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Proveedores</button></li><li><button class="dcat" data-a="navCat" data-id="invcats">Categorías de Inventario</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos Fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="imss">Datos IMSS</button></li><li><button class="dcat" data-a="navCat" data-id="sistemas">Sistemas</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
   </nav>
 </aside>
 
@@ -614,10 +614,14 @@ function vMovs(){
 
 function vPrestamos(){return vCatalogos('prestamos')}
 function vCatalogos(solo){
-  const T={cuentas:'Cuentas',programados:'Pagos Programados',conceptos:'Conceptos',tiendas:'Proveedores',fiscal:'Datos Fiscales',imss:'Datos IMSS',sistemas:'Sistemas',ajustes:'Ajustes'};
+  const T={cuentas:'Cuentas',programados:'Pagos Programados',conceptos:'Conceptos',tiendas:'Proveedores',invcats:'Categorías de Inventario',fiscal:'Datos Fiscales',imss:'Datos IMSS',sistemas:'Sistemas',ajustes:'Ajustes'};
   if(!solo&&!T[ui.cat])ui.cat='cuentas';
   let h=solo?`<section><p class="kick">Planificación</p><h1>Préstamos</h1></section><section class="sec">`:`<section><p class="kick">Catálogos</p><h1>${esc(T[ui.cat])}</h1></section><section class="sec">`;
   const c=solo||ui.cat,k=hoy().slice(0,7);
+  if(c==='invcats'){const l=invCats();
+    h+=`<p class="lead" style="margin:0 0 12px">Las categorías con las que ordenas tus bienes en Mis Compras → Inventario.</p><div class="acts" style="margin:0 0 14px"><button class="btn pri" data-a="editInvCat">Nueva</button></div>`;
+    h+=l.length?`<div class="list">${l.map(n=>{const k=S.inventario.filter(x=>x.categoria===n&&x.estado!=='baja').length;return `<button class="row" data-a="editInvCat" data-id="${esc(n)}"><span class="grow"><span class="t">${esc(n)}</span><span class="s">${k?k+' bien'+(k===1?'':'es'):'Sin bienes aún'}</span></span></button>`}).join('')}</div>`:`<p class="empty">Sin categorías. Agrega la primera.</p>`;
+    h+=`<p class="hint" style="margin-top:12px">“Todo” y “Dados de baja” siempre aparecen en el filtro del inventario.</p>`}
   if(c==='cuentas'){const cap=t=>String(t||'').replace(/^./,c=>c.toUpperCase());
     h+=`<div class="acts" style="margin:0 0 14px"><button class="btn pri" data-a="editCuenta">Nuevo</button></div>`;
     const G=[['Para Gastar',x=>['debito','monedero','efectivo'].includes(x.tipo)],['Inversiones',x=>x.tipo==='inversion'],['Tarjetas de Crédito',x=>x.tipo==='credito'],['Préstamos',x=>x.tipo==='prestamo']];
@@ -714,11 +718,21 @@ function vCatalogos(solo){
   return h+'</section>'}
 function mensual(p){const m=num(p.monto);return {semanal:m*52/12,quincenal:m*2,bimestral:m/2,anual:m/12}[p.frecuencia]??m}
 
-const INVC=['Vehículos','Electrónica','Herramientas','Muebles','Electrodomésticos','Ropa y accesorios','Deportes','Otros'];
+const INVC0=['Herramientas','Ropa y accesorios','Vehículos'];
+const invCats=()=>{const b=Array.isArray(cfg.invCats)?cfg.invCats:INVC0;return [...b].sort((x,y)=>x.localeCompare(y))};
+const invOpts=cur=>{const l=invCats();if(cur&&!l.includes(cur))l.push(cur);return l.map(c=>[c,c])};
+async function formInvCat(nombre){const ex=!!nombre,l=invCats();
+  openSheet(ex?'Editar categoría':'Nueva categoría',fI('nombre','Nombre',nombre||'','text','required autocomplete="off" maxlength="40" placeholder="Ej. Electrónica, Muebles"'),
+   async v=>{const n=v.nombre.trim().replace(/^./,c=>c.toUpperCase());if(!n){toast('Escribe el nombre');return false}
+     if(l.some(c=>c.toLowerCase()===n.toLowerCase()&&c!==nombre)){toast('Esa categoría ya existe');return false}
+     const nl=ex?l.map(c=>c===nombre?n:c):[...l,n];if(!await putCfg({invCats:nl}))return false;
+     if(ex&&n!==nombre)for(const x of S.inventario.filter(x=>x.categoria===nombre))await put('inventario',{...x,categoria:n});
+     render();toast(ex?'Categoría actualizada':'Categoría agregada')},
+   {onDel:ex?async()=>{const n=S.inventario.filter(x=>x.categoria===nombre).length;if(n){toast(`No se puede quitar: ${n} bien${n===1?'':'es'} la usa${n===1?'':'n'}`);return}if(await ask(`Se quitará la categoría “${nombre}”.`)){await putCfg({invCats:l.filter(c=>c!==nombre)});render()}}:null})}
 const invVal=x=>num(x.cantidad)*num(x.costo);
 function vInv(){
   const act=S.inventario.filter(x=>x.estado!=='baja'),tot=act.reduce((a,x)=>a+invVal(x),0),pzs=act.reduce((a,x)=>a+num(x.cantidad),0);
-  const cats=[...new Set(S.inventario.map(x=>x.categoria||'Otros'))].sort();
+  const cats=[...new Set([...invCats(),...S.inventario.map(x=>x.categoria||'Otros')])];
   let ls=S.inventario.filter(x=>ui.fi==='baja'?x.estado==='baja':x.estado!=='baja'&&(!ui.fi||(x.categoria||'Otros')===ui.fi));
   const q=(ui.qi||'').trim().toLowerCase();if(q)ls=ls.filter(x=>[x.nombre,x.categoria,x.ubicacion,x.notas].join(' ').toLowerCase().includes(q));
   ls.sort((a,b)=>invVal(b)-invVal(a));
@@ -731,10 +745,10 @@ function vInv(){
   h+=ls.length?`<div class="list">${ls.map(x=>`<button class="row" data-a="editInv" data-id="${esc(x.id)}" style="${x.estado==='baja'?'opacity:.6':''}"><span class="grow"><span class="t">${esc(String(x.nombre||'').replace(/^./,c=>c.toUpperCase()))}</span><span class="s">${esc(x.categoria||'Otros')} · ${num(x.cantidad)} × ${money(x.costo)}${x.ubicacion?' · '+esc(x.ubicacion):''}${x.tareaId?' · de una tarea':''}${x.estado==='baja'?' · '+esc(x.motivoBaja||'baja'):''}</span></span><span class="amt">${money(invVal(x))}</span></button>`).join('')}</div>`
    :`<p class="empty">${S.inventario.length?'Nada en este filtro.':'Aún no hay nada. Da de alta tu moto, tu compu… o marca un artículo de una tarea como “almacenable” y entrará solo al comprarlo.'}</p>`;
   return h+'</section>'}
-function formInv(id){const x=by('inventario',id)||{cantidad:1,fecha:hoy(),categoria:'Otros'};const nuevo=!id;
+function formInv(id){const x=by('inventario',id)||{cantidad:1,fecha:hoy(),categoria:invCats()[0]||''};const nuevo=!id;
   openSheet(nuevo?'Dar de alta':'Editar artículo',
    fI('nombre','Qué es',x.nombre||'','text','required autocomplete="off" placeholder="Ej. Moto Italika 150, Laptop Lenovo"')+
-   fS('categoria','Categoría',INVC.map(c=>[c,c]),x.categoria)+
+   fS('categoria','Categoría',invOpts(x.categoria),x.categoria)+
    `<div class="two">${fI('cantidad','Cantidad',x.cantidad??1,'number','inputmode="numeric" min="0" step="1"')}${fM('costo','Costo por pieza',x.costo??'')}</div><p class="hint" id="iTot"></p>`+
    `<div class="two">${fI('fecha','Fecha de compra',x.fecha||hoy(),'date')}${fI('ubicacion','Dónde está',x.ubicacion||'','text','autocomplete="off" placeholder="Casa, oficina…"')}</div>`+
    fT('notas','Notas (serie, modelo, garantía…)',x.notas||'')+
@@ -751,7 +765,15 @@ function formInv(id){const x=by('inventario',id)||{cantidad:1,fecha:hoy(),catego
 /* ---------- render ---------- */
 let raf=0;
 function render(){if(raf)return;raf=requestAnimationFrame(draw)}
-function draw(){raf=0;if(!booted)return;calcSaldos();
+const HK=['v','cat','t','ct','from'];let histOn=false,restoring=false;
+const snapH=()=>{const o={};HK.forEach(k=>o[k]=ui[k]??null);return o};
+const sameH=(a,b)=>!!a&&!!b&&HK.every(k=>(a[k]??null)===(b[k]??null));
+function syncHist(){try{const s=snapH();if(!histOn){histOn=true;history.replaceState({bp:s,n:0},'');return}if(restoring){restoring=false;return}if(!sameH(history.state?.bp,s))history.pushState({bp:s,n:(history.state?.n||0)+1},'')}catch(e){}}
+addEventListener('popstate',e=>{const keep=()=>{try{history.pushState({bp:snapH(),n:(e.state?.n||0)+1},'')}catch(_){}};
+  if($('#sheet').classList.contains('on')){closeSheet();keep();return}
+  if($('#drawer').classList.contains('on')){closeMenu();keep();return}
+  const s=e.state?.bp;if(!s)return;HK.forEach(k=>ui[k]=s[k]);ui.keep=[];restoring=true;render()});
+function draw(){raf=0;if(!booted)return;calcSaldos();syncHist();
   const V={inicio:vInicio,procesos:vProcesos,prestamos:vPrestamos,inventario:()=>{ui.ct='inv';ui.v='compras';return vCompras()},compras:vCompras,movimientos:vMovs,facturados:()=>{ui.ct='fac';ui.v='compras';return vCompras()},entradas:vEntradas,tarjetas:vTarjetas,abonos:vPrestamos,catalogos:()=>vCatalogos()};
   const ae=document.activeElement,aid=ae&&ae.id&&$('#main').contains(ae)?ae.id:null,sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
   const y=window.scrollY,keep=draw.lastV===ui.v+ui.p+ui.t+ui.cat;
@@ -1048,7 +1070,7 @@ function formArt(aid){const t=curT();if(!t)return;const a=(t.articulos||[]).find
    (aid?'':`<label class="f" id="aSel" hidden><span id="aSelL">Elegir del proveedor</span><select id="selProd" aria-label="Elegir producto guardado"></select></label>`)+
    fI('nombre','Artículo',a.nombre||'','text','required autocomplete="off" list="dlProd" placeholder="Ej. Clavos, Madera de pino"')+`<datalist id="dlProd"></datalist><p class="hint" id="aPrev" style="margin-top:-6px"></p>`+
    `<div class="two">${fI('cantidad','Cantidad',a.cantidad||1,'number','inputmode="numeric" min="1" step="1"')}${fM('estimado','Costo estimado total',a.estimado??'')}</div>`+
-   `<div id="aInv">${fS('invCat','Categoría en inventario',INVC.map(c=>[c,c]),a.invCat||'Herramientas')}</div>`+
+   `<div id="aInv">${fS('invCat','Categoría en inventario',invOpts(a.invCat),a.invCat||invCats()[0]||'')}</div>`+
    `<label class="sw" id="aGs" hidden><span><b id="aGsL">Guardar precio</b><small>Para comparar la próxima vez. Apágalo en gasolina o compras sueltas.</small></span><input type="checkbox" role="switch" name="guardar" id="f_guardar" ${a.guardar||(tid0&&prodDe(tid0,a.nombre))?'checked':''}><i></i></label>`,
    async v=>{if(!v.nombre.trim()){toast('Ponle un nombre');return false}const arts=[...(t.articulos||[])].map(x=>({...x,tiendaId:tdA(x,t)}));const i=arts.findIndex(x=>x.id===aid);const al=v.clase==='almacenable';const r={...a,id:aid||newId(),nombre:v.nombre.trim(),tiendaId:v.tiendaId||'',estimado:num(v.estimado),cantidad:Math.max(1,Math.round(num(v.cantidad))||1),almacenable:al,invCat:al?v.invCat:'',guardar:!!(v.tiendaId&&v.guardar),comprado:!!a.comprado};if(i>=0)arts[i]=r;else arts.push(r);await put('tareas',{...t,tiendaId:'',articulos:arts})},
    {onDel:aid?async()=>{if(await ask(`Se quitará “${a.nombre}” de la tarea.`))await put('tareas',{...t,articulos:t.articulos.filter(x=>x.id!==aid)})}:null,
@@ -1195,10 +1217,11 @@ const A={
   menu:()=>{const g=grpDe(ui.v);if(g){$('#g_'+g).setAttribute('aria-expanded','true');$('#l_'+g).hidden=false}const d=$('#drawer');d.classList.add('on');d.setAttribute('aria-hidden','false');$('#dveil').classList.add('on');$('#burger').setAttribute('aria-expanded','true');setTimeout(()=>d.querySelector('[aria-current]')?.focus?.({preventScroll:true}),200)},
   menuClose:()=>closeMenu(),
   grpToggle:g=>{const b=$('#g_'+g),l=$('#l_'+g),o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);l.hidden=!o},
+  editInvCat:id=>formInvCat(id??null),
   navCat:id=>{closeMenu();ui.v='catalogos';ui.cat=id;render()},
   nav:id=>{closeMenu();ui.keep=[];if(id==='movimientos'){ui.mc='';ui.mt='';ui.q=''}if(ui.v===id&&id==='procesos'){ui.p=null;ui.t=null}ui.v=id;render()},
   back:()=>{ui.p=null;ui.t=null;render()},
-  backTarea:()=>{ui.t=null;if(ui.from==='facturados'){ui.v='compras';ui.ct='fac';ui.from=null}render()},
+  backTarea:()=>{if(history.state?.n>0){history.back();return}ui.t=null;if(ui.from==='facturados'){ui.v='compras';ui.ct='fac';ui.from=null}render()},
   delFactura:id=>delFactura(id),
   ctab:id=>{ui.ct=id;render()},
   vCrear:()=>openSheet('Crear clave maestra',`<p class="hint" style="margin-top:0">Mínimo 8 caracteres. <b class="neg">Si la olvidas, tus contraseñas guardadas no se pueden recuperar.</b></p>`+fI('mk1','Clave maestra','','password','autocomplete="new-password" required')+fI('mk2','Repítela','','password','autocomplete="new-password" required'),async v=>{if(v.mk1.length<8){toast('Usa al menos 8 caracteres');return false}if(v.mk1!==v.mk2){toast('No coinciden');return false}const salt=crypto.getRandomValues(new Uint8Array(16)),it=210000,k=await vDerive(v.mk1,salt,it);await put('sistemas',{id:'vault',salt:vb64(salt),it,check:await vEnc(k,'bolsillo-ok')});vKey=k;vTouch();toast('Clave maestra creada')},{ok:'Crear'}),
