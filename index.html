@@ -832,6 +832,7 @@ function formMov(id,pre={}){
   const m=by('movimientos',id)||{tipo:'salida',fecha:hoy(),cuentaId:ui.mc||ctaDef()||S.cuentas[0].id,...pre};
   const msiO=[['0','De contado'],['3','3 MSI'],['6','6 MSI'],['9','9 MSI'],['12','12 MSI'],['18','18 MSI'],['24','24 MSI']];
   openSheet(id?'Editar movimiento':'Nuevo movimiento',
+   (id?`<div class="pan" style="padding:10px 14px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px"><span class="hint" style="margin:0">¿Se repite? Regístralo otra vez con fecha de hoy.</span><button type="button" class="btn sm ghost" data-a="repMov" data-id="${esc(id)}">Repetir hoy</button></div>`:'')+
    `<div class="seg" style="margin-bottom:12px"><label><input type="radio" name="tipo" value="salida" ${m.tipo==='salida'?'checked':''}>Salida</label><label><input type="radio" name="tipo" value="entrada" ${m.tipo==='entrada'?'checked':''}>Entrada</label><label><input type="radio" name="tipo" value="transferencia" ${m.tipo==='transferencia'?'checked':''}>Transferencia</label></div>`+
    `<div class="two">${fM('monto','Monto',m.monto??'','required')}${fI('fecha','Fecha',m.fecha||hoy(),'date')}</div>`+
    fI('concepto','Concepto',m.concepto||'','text','autocomplete="off" list="dlConc" placeholder="Elige o escribe: Despensa, Gasolina…"')+`<input type="hidden" name="conceptoId" id="f_conceptoId" value="${esc(m.conceptoId||'')}"><datalist id="dlConc">${[...new Set([...S.conceptos.map(x=>x.nombre),...S.movimientos.map(x=>x.concepto)].filter(Boolean))].slice(0,80).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`+
@@ -843,13 +844,14 @@ function formMov(id,pre={}){
    `<div id="mEnt"><input type="hidden" name="fuenteId" value="${esc(m.fuenteId||'')}"></div>`+
    `<p class="hint" id="mPrev" aria-live="polite"></p>`+(m.tareaId?`<p class="hint">Ligado a la tarea “${esc(nom('tareas',m.tareaId)||by('tareas',m.tareaId)?.titulo||'')}”.</p>`:''),
    async v=>{const a=num(v.monto);if(a<=0){toast('Escribe un monto mayor a cero');return false}
+     if(v.tipo==='entrada'&&!v.concepto.trim()){toast('Escribe de dónde viene el dinero: sueldo, venta…');const c=$('#sheet #f_concepto');if(c){c.focus();c.scrollIntoView({block:'center'})}return false}
      if(v.tipo==='transferencia'&&v.destinoId===v.cuentaId){toast('Elige dos cuentas distintas');return false}
      const cr=by('cuentas',v.cuentaId)?.tipo==='credito';
      const cx=S.conceptos.find(c=>c.nombre.toLowerCase()===v.concepto.trim().toLowerCase())||(v.tipo==='salida'?by('conceptos',by('tiendas',v.tiendaId)?.conceptoId):null);const o={...m,id,conceptoId:cx?.id||'',tipo:v.tipo,monto:a,fecha:v.fecha||hoy(),concepto:v.concepto.trim(),cuentaId:v.cuentaId,destinoId:v.tipo==='transferencia'?v.destinoId:'',categoriaId:v.tipo==='salida'?v.categoriaId:'',tiendaId:v.tipo==='salida'?v.tiendaId:'',fuenteId:v.tipo==='entrada'?v.fuenteId:'',msi:v.tipo==='salida'&&cr?+v.msi||0:0,factura:v.tipo==='salida'&&v.facturar?{uso:v.usoCfdi,estado:v.estadoFac,fiscalId:v.fiscalId||S.fiscal[0]?.id||''}:'',creado:m.creado||Date.now()};
      await put('movimientos',o);
      if(o.tareaId&&o.articuloId){const t=by('tareas',o.tareaId);if(t){const arts=(t.articulos||[]).map(x=>x.id===o.articuloId?{...x,real:a,cuentaId:o.cuentaId,fecha:o.fecha}:x);await put('tareas',{...t,articulos:arts})}}
      toast('Movimiento guardado')},
-   {onDel:id?async()=>{await borrarMov(m)}:null,extra:id?`<button type="button" class="btn ghost" data-a="repMov" data-id="${esc(id)}">Repetir hoy</button>`:'',
+   {onDel:id?async()=>{await borrarMov(m)}:null,
     after:sh=>{const u=()=>{const t=sh.querySelector('input[name=tipo]:checked').value,cr=by('cuentas',sh.querySelector('#f_cuentaId').value)?.tipo==='credito';
       sh.querySelector('#mTr').hidden=t!=='transferencia';sh.querySelector('#mSal').hidden=t!=='salida';sh.querySelector('#mEnt').hidden=t!=='entrada';sh.querySelector('#mMsi').hidden=!cr;
       sh.querySelector('#f_cuentaId').closest('label').querySelector('span').textContent=t==='transferencia'?'De la Cuenta':t==='entrada'?'Entra a la Cuenta':'Sale de la Cuenta';
