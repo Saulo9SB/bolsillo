@@ -1,5 +1,5 @@
 /* Service worker de Bolsillo: funciona sin internet y revisa pendientes en segundo plano. */
-const VER = 'bolsillo-86d9d05f';
+const VER = 'bolsillo-60c8276e';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
