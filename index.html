@@ -61,11 +61,11 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 24px}
   <nav>
     <button class="ditem" data-a="nav" data-id="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span><span class="dbadge" id="bdg" hidden></span></button>
     <button class="ditem dgrp" id="g_proc" data-a="grpToggle" data-id="proc" aria-expanded="false" aria-controls="l_proc"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/></svg><span>Planificación</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <ul class="dcats" id="l_proc" hidden><li><button class="dcat" data-a="nav" data-id="procesos">Tareas <span class="dbadge" id="bdgP" hidden></span></button></li><li><button class="dcat" data-a="nav" data-id="entradas">Ingreso de Dinero</button></li><li><button class="dcat" data-a="nav" data-id="tarjetas">Mis Tarjetas</button></li><li><button class="dcat" data-a="nav" data-id="prestamos">Préstamos</button></li></ul>
+    <ul class="dcats" id="l_proc" hidden><li><button class="dcat" data-a="nav" data-id="procesos">Tareas <span class="dbadge" id="bdgP" hidden></span></button></li><li><button class="dcat" data-a="nav" data-id="entradas">Ingreso de Dinero</button></li><li><button class="dcat" data-a="nav" data-id="prestamos">Préstamos</button></li></ul>
     <button class="ditem dgrp" id="g_cons" data-a="grpToggle" data-id="cons" aria-expanded="false" aria-controls="l_cons"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Consultas</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <ul class="dcats" id="l_cons" hidden><li><button class="dcat" data-a="nav" data-id="compras">Mis Compras</button></li><li><button class="dcat" data-a="nav" data-id="movimientos">Transacciones</button></li></ul>
     <button class="ditem dgrp" id="g_cat" data-a="grpToggle" data-id="cat" aria-expanded="false" aria-controls="l_cat"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Catálogos</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos Programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Proveedores</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos Fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
+    <ul class="dcats" id="l_cat" hidden><li><button class="dcat" data-a="navCat" data-id="cuentas">Cuentas</button></li><li><button class="dcat" data-a="nav" data-id="tarjetas">Mis Tarjetas</button></li><li><button class="dcat" data-a="navCat" data-id="programados">Pagos Programados</button></li><li><button class="dcat" data-a="navCat" data-id="conceptos">Conceptos</button></li><li><button class="dcat" data-a="navCat" data-id="tiendas">Proveedores</button></li><li><button class="dcat" data-a="navCat" data-id="fiscal">Datos Fiscales</button></li><li><button class="dcat" data-a="navCat" data-id="ajustes">Ajustes</button></li></ul>
   </nav>
 </aside>
 
@@ -515,7 +515,7 @@ function rowTarea(t){const k=costo(t),arts=t.articulos||[],comp=arts.filter(a=>a
 const ctaDef=()=>(S.cuentas.find(c=>c.tipo==='debito'||c.tipo==='monedero')||S.cuentas.find(c=>c.tipo==='efectivo')||S.cuentas[0])?.id;
 const efeId=()=>S.cuentas.find(c=>c.tipo==='efectivo')?.id||'';
 function vTarjetas(){const ts=S.cuentas.filter(c=>c.tipo==='credito');
-  let h=`<section><p class="kick">Planificación</p><h1>Mis Tarjetas</h1><p class="lead">Lo que usas de tus tarjetas de crédito y cuánto pagar para no generar intereses.</p>`;
+  let h=`<section><p class="kick">Catálogos</p><h1>Mis Tarjetas</h1><p class="lead">Lo que usas de tus tarjetas de crédito y cuánto pagar para no generar intereses.</p>`;
   if(!ts.length)return h+`<p class="empty" style="margin-top:14px">Aún no tienes tarjetas de crédito. Agrega una con su límite, día de corte y día de pago.</p><div class="acts"><button class="btn pri" data-a="nuevaTdc">Agregar tarjeta</button></div></section>`;
   const inf=ts.map(c=>({c,i:tdcInfo(c)})),tot=inf.reduce((a,x)=>a+x.i.deuda,0),disp=inf.reduce((a,x)=>a+(x.i.disp??0),0),pagar=inf.reduce((a,x)=>a+x.i.pni,0);
   h+=`<div class="trio" style="margin-top:16px"><div><b class="neg">${money(tot)}</b><span>Debes</span></div><div><b class="pos">${money(disp)}</b><span>Disponible</span></div><div><b>${money(pagar)}</b><span>Pagar este corte</span></div></div>
@@ -737,7 +737,7 @@ function openSheet(title,body,onSubmit,{ok='Guardar',onDel=null,after=null,extra
     const b=$('#sOk');if(b)b.disabled=true;try{const r=await sheetFn?.(v);if(r!==false)closeSheet()}catch(e){console.error(e);toast(errMsg(e))}finally{if(b)b.disabled=false}};
   after?.(sh);setTimeout(()=>sh.querySelector('input:not([type=hidden]),select,textarea')?.focus({preventScroll:true}),230)}
 let askR=null;
-const grpDe=v=>({tarjetas:'proc',compras:'cons',abonos:'proc',entradas:'proc',facturados:'cons',procesos:'proc',prestamos:'proc',inventario:'cons',movimientos:'cons',catalogos:'cat'})[v]||'';
+const grpDe=v=>({tarjetas:'cat',compras:'cons',abonos:'proc',entradas:'proc',facturados:'cons',procesos:'proc',prestamos:'proc',inventario:'cons',movimientos:'cons',catalogos:'cat'})[v]||'';
 function closeMenu(){const d=$('#drawer');if(!d.classList.contains('on'))return;d.classList.remove('on');d.setAttribute('aria-hidden','true');$('#dveil').classList.remove('on');$('#burger').setAttribute('aria-expanded','false')}
 function closeSheet(){$('#sheet').classList.remove('on');$('#veil').classList.remove('on');sheetFn=sheetDel=null;if(askR){const r=askR;askR=null;r(false)}}
 function ask(text,ok='Eliminar'){if(askR){askR(false);askR=null}return new Promise(r=>{openSheet('¿Seguro?',`<p style="margin:0 0 16px">${esc(text)}</p>`,()=>{const f=askR;askR=null;f?.(true)},{ok});askR=r})}

@@ -11,7 +11,7 @@ def money(s): return float(re.sub(r'[^0-9.\-]','',s.replace('−','-')) or 0)
 async def W(pg,t=250): await pg.wait_for_timeout(t)
 async def nav(pg,v):
     await pg.click('#burger'); await W(pg,300)
-    g={'procesos':'proc','entradas':'proc','tarjetas':'proc','abonos':'proc','prestamos':'proc','inventario':'cons','movimientos':'cons','facturados':'cons','catalogos':'cat'}.get(v)
+    g={'procesos':'proc','entradas':'proc','abonos':'proc','prestamos':'proc','inventario':'cons','movimientos':'cons','facturados':'cons','catalogos':'cat','tarjetas':'cat'}.get(v)
     if g and await pg.get_attribute(f'#g_{g}','aria-expanded')!='true': await pg.click(f'#g_{g}'); await W(pg,150)
     if v=='catalogos': await pg.click('#drawer [data-a=navCat][data-id=cuentas]')
     elif v in ('inventario','facturados'):
