@@ -464,6 +464,8 @@ function gastoCat(cid,k){let s=0;for(const m of S.movimientos)if(m.tipo==='salid
 /* ---------- vistas ---------- */
 const dotC=c=>`<i class="dot" style="background:${esc(/^#[0-9a-f]{6}$/i.test(c?.color||'')?c.color:'#2e6f8e')}"></i>`;
 const capN=t=>String(t||'').replace(/^./,c=>c.toUpperCase());
+const valCta=c=>{const v=c.tipo==='inversion'?inv(c.id).val:saldo(c.id);return Math.abs(v)<0.005?0:v};
+const ordenCtas=l=>{const g=v=>v>0?0:v<0?1:2;return [...l].sort((a,b)=>{const x=valCta(a),y=valCta(b);return g(x)-g(y)||Math.abs(y)-Math.abs(x)||String(a.nombre).localeCompare(String(b.nombre))})};
 function cardCuenta(c){const v=saldo(c.id);
   if(c.tipo==='prestamo'){const pr=S.prestamos.find(x=>x.deudaCuentaId===c.id&&x.estado!=='liquidado');return `<button data-a="editCuenta" data-id="${esc(c.id)}"><span class="n">${dotC(c)}${esc(capN(c.nombre))}</span><small>Préstamo${pr?` · pago ${num(pr.pagados)+1} de ${num(pr.plazo)}`:''}</small><span class="v ${v<0?'neg':''}">${money(Math.max(0,-v))}</span><small>${pr?`Cuota ${money(pr.pago)} ${esc((FRECS[pr.frecuencia]||'mensual').toLowerCase())}`:'Deuda actual'}</small></button>`}
   if(c.tipo==='inversion'){const i=inv(c.id);return `<button data-a="editCuenta" data-id="${esc(c.id)}"><span class="n">${dotC(c)}${esc(capN(c.nombre))}</span><small>Inversión${i.ult?' · valor al '+esc(fCorta(i.ult)):''}</small><span class="v">${money(i.val)}</span><small>Aportado ${money(i.ap)} · <span class="${i.rend<0?'neg':'pos'}">${i.rend>=0?'+':''}${money(i.rend)} (${i.pct.toFixed(1)}%)</span></small></button>`}
@@ -488,7 +490,7 @@ function vInicio(){
   <div class="hero"><span class="hl">Gastado en ${esc(MESL[+k.slice(5)-1])}</span><b class="hv">${money(s)}</b><span class="hs">Entró ${money(e)} · ${neto>=0?'te quedan '+money(neto):'gastaste '+money(-neto)+' de más'}</span>
    <div class="hrow"><div><span>Disponible</span><b>${money(bancos)}</b></div><div><span>Deudas</span><b>${money(deuda)}</b></div><div><span>Patrimonio neto</span><b>${money(patri)}</b></div></div></div>
   <div class="figs"><div><span>Por pagar en 30 días</span><b>${money(porPagar)}</b></div><div><span>Por gastar en tareas</span><b>${money(pend)}</b></div></div></section>`;
-  const cs=S.cuentas.filter(c=>c.tipo!=='prestamo').sort((a,b)=>({debito:0,monedero:0,efectivo:1,credito:2,inversion:3}[a.tipo]??4)-({debito:0,monedero:0,efectivo:1,credito:2,inversion:3}[b.tipo]??4)||Math.abs(saldo(b.id))-Math.abs(saldo(a.id)));
+  const cs=ordenCtas(S.cuentas.filter(c=>c.tipo!=='prestamo'));
   h+=`<section class="sec"><div class="sh"><h2>Cuentas</h2>${cs.length>1?`<span class="accnav"><button class="btn sm ghost" data-a="accMove" data-id="-1" aria-label="Cuenta anterior">‹</button><button class="btn sm ghost" data-a="accMove" data-id="1" aria-label="Cuenta siguiente">›</button></span>`:''}</div>${cs.length?`<div class="acc" id="accCar" tabindex="0" aria-label="Carrusel de cuentas">${cs.map(cardCuenta).join('')}</div>${cs.length>1?`<div class="accdots" aria-hidden="true">${cs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`:`<p class="empty">Aún no tienes cuentas. Agrégalas en Catálogos → Cuentas.</p>`}</section>`;
   h+=`<section class="sec"><div class="sh"><h2>Entradas y salidas</h2><span class="mut">Sin transferencias</span></div>
    <div class="trio"><div><b class="pos">${money(e)}</b><span>Entradas</span></div><div><b class="neg">${money(s)}</b><span>Salidas</span></div><div><b class="${neto<0?'neg':''}">${money(neto)}</b><span>Neto</span></div></div>
