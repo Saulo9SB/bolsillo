@@ -625,7 +625,7 @@ function vCatalogos(solo){
     h+=`<p class="lead" style="margin:0 0 12px">Las categorías con las que ordenas tus bienes en Mis Compras → Inventario.</p><div class="acts" style="margin:0 0 14px"><button class="btn pri" data-a="editInvCat">Nueva</button></div>`;
     h+=l.length?`<div class="list">${l.map(n=>{const k=S.inventario.filter(x=>x.categoria===n&&x.estado!=='baja').length;return `<button class="row" data-a="editInvCat" data-id="${esc(n)}"><span class="grow"><span class="t">${esc(n)}</span><span class="s">${k?k+' bien'+(k===1?'':'es'):'Sin bienes aún'}</span></span></button>`}).join('')}</div>`:`<p class="empty">Sin categorías. Agrega la primera.</p>`;
     h+=`<p class="hint" style="margin-top:12px">“Todo” y “Dados de baja” siempre aparecen en el filtro del inventario.</p>`}
-  if(c==='cuentas'){const cap=t=>String(t||'').replace(/^./,c=>c.toUpperCase());
+  else if(c==='cuentas'){const cap=t=>String(t||'').replace(/^./,c=>c.toUpperCase());
     h+=`<div class="acts" style="margin:0 0 14px"><button class="btn pri" data-a="editCuenta">Nuevo</button></div>`;
     const G=[['Para Gastar',x=>['debito','monedero','efectivo'].includes(x.tipo)],['Inversiones',x=>x.tipo==='inversion'],['Tarjetas de Crédito',x=>x.tipo==='credito'],['Préstamos',x=>x.tipo==='prestamo']];
     let disp=0,inv=0,deu=0;for(const x of S.cuentas){const v=saldo(x.id);if(x.tipo==='credito'||x.tipo==='prestamo')deu+=Math.max(0,-v);else if(x.tipo==='inversion')inv+=v;else disp+=v}

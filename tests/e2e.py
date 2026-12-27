@@ -199,7 +199,7 @@ async def main():
             await pg.click('[data-a=vBloquear]'); await W(pg); await pg.click('#main .rowb[data-a=editSis]'); await W(pg); await pg.fill('#f_mk','mala'); await pg.click('#sOk'); await W(pg,1500)
             ok('Clave maestra incorrecta no abre', await pg.locator('#sheet #f_mk').count()==1); await pg.fill('#f_mk','claveprueba1'); await pg.click('#sOk'); await W(pg,1800)
             ok('Con la clave correcta se ve la contraseña', (await pg.input_value('#sheet #f_pw'))=='Secreta#2026'); await pg.click('#sheet [data-a=close] >> nth=0'); await W(pg)
-            await cat(pg,'invcats'); mt=await pg.inner_text('#main'); ok('Categorías de inventario por defecto', all(x in mt for x in ['Herramientas','Ropa y','Vehículos']), (await pg.inner_text('#main'))[:200])
+            await cat(pg,'invcats'); mt=await pg.inner_text('#main'); ok('Categorías de inventario por defecto, sin Seguridad ni Tus Datos', 'Seguridad' not in mt and 'Respaldo' not in mt and all(x in mt for x in ['Herramientas','Ropa y','Vehículos']), (await pg.inner_text('#main'))[:200])
             await pg.click('#main [data-a=editInvCat]:has-text("Nueva")'); await W(pg); await pg.fill('#f_nombre','electrónica'); await pg.click('#sOk'); await W(pg,300)
             ok('Agregar categoría de inventario', 'Electrónica' in await pg.inner_text('#main'), await pg.inner_text('#toast'))
             await nav(pg,'inventario'); await W(pg); opts=await pg.eval_on_selector_all('#fInv option','es=>es.map(e=>e.textContent)')
