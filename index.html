@@ -359,6 +359,7 @@ body{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
 .sheet footer{margin-top:8px;padding-top:14px!important;border-top:1px solid var(--line);box-shadow:0 -8px 16px -12px rgba(0,0,0,.18)}
 .setrow{flex-wrap:wrap;row-gap:10px}.setrow>.grow{flex:1 1 60%;min-width:60%}.setbtns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 .fcard{padding:16px;margin-bottom:12px}.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.fhead b{font-size:17px}.fdl{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:12px 0 0}.fdl .w{grid-column:1/-1}.fdl dt{font-size:12.5px;color:var(--mut)}.fdl dd{margin:2px 0 0;font-weight:600;font-variant-numeric:tabular-nums;word-break:break-word}
+.fsec{font-size:14px;font-weight:650;color:var(--mut);margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
 </style>
 <script>
 {
@@ -896,19 +897,26 @@ function pagarPrest(id){const x=by('prestamos',id);if(!x)return;const i=prestInf
      const liq=k>=num(x.plazo);await put('prestamos',{...x,pagados:k,capPagado:Math.round((num(x.capPagado??i.capC*num(x.pagados))+cap)*100)/100,proximaFecha:liq?'':sig(x.proximaFecha||hoy(),x.frecuencia),estado:liq?'liquidado':'activo',ultimoPago:v.fecha||hoy()});
      toast(liq?'¡Préstamo liquidado!':`Cuota ${k} registrada`)},{ok:'Registrar pago'}),60)}
 function textoFiscal(f,uso){return [`Datos para factura`,`Nombre o razón social: ${f.nombre}`,`RFC: ${f.rfc}`,`Código postal: ${f.cp}`,`Régimen fiscal: ${f.regimen} - ${REGS[f.regimen]||''}`,`Uso de CFDI: ${uso||f.uso||'G03'} - ${USOS[uso||f.uso||'G03']||''}`,f.correo?`Correo: ${f.correo}`:''].filter(Boolean).join('\n')}
-function formFiscal(id){const f=by('fiscal',id)||{regimen:'605',uso:'D01'};
-  openSheet(id?'Editar datos fiscales':'Mis datos fiscales',`<p class="hint" style="margin-top:0">Cópialos tal cual vienen en tu Constancia de Situación Fiscal; si no coinciden, el proveedor no podrá timbrar la factura.</p>`+
-   fI('nombre','Nombre o razón social',f.nombre||'','text','required autocomplete="name" placeholder="Como aparece en la constancia"')+
-   `<div class="two">${fI('rfc','RFC',f.rfc||'','text','required autocomplete="off" maxlength="13" style="text-transform:uppercase" placeholder="XAXX010101000"')}${fI('cp','Código postal fiscal',f.cp||'','text','required inputmode="numeric" maxlength="5" pattern="[0-9]{5}"')}</div>`+
-   fS('regimen','Régimen fiscal',Object.entries(REGS).map(([k,v])=>[k,k+' · '+v]),f.regimen)+
-   fS('uso','Uso de CFDI más común',Object.entries(USOS).map(([k,v])=>[k,k+' · '+v]),f.uso)+
-   fI('correo','Correo para recibir facturas',f.correo||'','email','autocomplete="email"'),
+function formFiscal(id){const f=by('fiscal',id)||{regimen:'605',uso:'D01'};const corto=t=>t.length>34?t.slice(0,32).trim()+'…':t;
+  openSheet(id?'Editar datos fiscales':'Mis datos fiscales',`<p class="hint" style="margin-top:0">Cópialos tal cual vienen en tu <b>Constancia de Situación Fiscal</b>; si no coinciden, el proveedor no podrá timbrar la factura.</p>`+
+   `<h3 class="fsec">Identidad</h3>`+
+   fI('nombre','Nombre o razón social',f.nombre||'','text','required autocomplete="name" placeholder="Como aparece en la constancia" style="text-transform:uppercase"')+
+   `<div class="two">${fI('rfc','RFC',f.rfc||'','text','required autocomplete="off" maxlength="13" style="text-transform:uppercase" placeholder="XAXX010101000"')}${fI('cp','Código postal fiscal',f.cp||'','text','required inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="37000"')}</div><p class="hint" id="rfcHint" style="margin-top:-6px"></p>`+
+   `<h3 class="fsec">Facturación</h3>`+
+   fS('regimen','Régimen fiscal',Object.entries(REGS).map(([k,v])=>[k,k+' · '+corto(v)]),f.regimen)+`<p class="hint" id="regHint" style="margin-top:-6px"></p>`+
+   fS('uso','Uso de CFDI más común',Object.entries(USOS).map(([k,v])=>[k,k+' · '+corto(v)]),f.uso)+`<p class="hint" id="usoHint" style="margin-top:-6px"></p>`+
+   fI('correo','Correo para recibir facturas',f.correo||'','email','autocomplete="email" inputmode="email" placeholder="tucorreo@gmail.com"'),
    async v=>{const rfc=v.rfc.trim().toUpperCase().replace(/\s/g,''),cp=v.cp.trim();
      if(!v.nombre.trim()){toast('Escribe tu nombre como aparece en la constancia');return false}
      if(!/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(rfc)){toast('El RFC no tiene el formato correcto (13 caracteres para persona física)');return false}
      if(!/^\d{5}$/.test(cp)){toast('El código postal debe tener 5 números');return false}
      await put('fiscal',{...f,id,nombre:v.nombre.trim().toUpperCase(),rfc,cp,regimen:v.regimen,uso:v.uso,correo:v.correo.trim()});toast('Datos fiscales guardados')},
-   {onDel:id?async()=>{await del('fiscal',id);toast('Datos eliminados',async()=>put('fiscal',f))}:null})}
+   {onDel:id?async()=>{await del('fiscal',id);toast('Datos eliminados',async()=>put('fiscal',f))}:null,
+    after:sh=>{const r=sh.querySelector('#f_rfc'),c=sh.querySelector('#f_cp'),h=sh.querySelector('#rfcHint'),rg=sh.querySelector('#f_regimen'),us=sh.querySelector('#f_uso');
+      const chk=()=>{const v=r.value.toUpperCase().replace(/\s/g,''),cv=c.value.trim();const ok=/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(v),cok=/^\d{5}$/.test(cv);
+        h.innerHTML=!v&&!cv?'RFC: 13 caracteres si eres persona física (12 si es empresa).':[v?(ok?'<b class="pos">RFC con formato correcto</b>':`<b class="neg">RFC incompleto (${v.length} de ${v.length>12?13:'12–13'})</b>`):'',cv?(cok?'<b class="pos">CP correcto</b>':'<b class="neg">El CP lleva 5 números</b>'):''].filter(Boolean).join(' · ')};
+      const ex=()=>{sh.querySelector('#regHint').textContent=REGS[rg.value]||'';sh.querySelector('#usoHint').innerHTML=esc(USOS[us.value]||'')+(us.value[0]==='D'?' · <b class="pos">deducible</b>':'')+'. Puedes cambiarlo en cada factura.'};
+      r.addEventListener('input',chk);c.addEventListener('input',()=>{c.value=c.value.replace(/\D/g,'');chk()});rg.onchange=ex;us.onchange=ex;chk();ex()}})}
 async function copiarTexto(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Copiado')}catch(e){const fh=$('#sheet').classList.contains('on')&&$('#facHint');if(fh){fh.innerHTML=`<textarea readonly rows="7" style="width:100%;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card)">${esc(t)}</textarea>Mantén presionado para copiar.`;return}openSheet('Copia estos datos',`<textarea class="f" readonly rows="8" style="width:100%;font-size:15px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card)">${esc(t)}</textarea><p class="hint">Mantén presionado el texto para copiarlo.</p>`,null,{ok:''})}}
 async function borrarMov(m){await del('movimientos',m.id);const iv=S.inventario.find(x=>x.movId===m.id&&x.tareaId);if(iv)await del('inventario',iv.id);
   if(m.tareaId&&m.articuloId){const t=by('tareas',m.tareaId);if(t){await put('tareas',{...t,articulos:(t.articulos||[]).map(x=>x.id===m.articuloId?{...x,comprado:false,movId:'',invId:'',real:0}:x)})}}
