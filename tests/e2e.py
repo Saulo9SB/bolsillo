@@ -204,6 +204,8 @@ async def main():
             ok('Agregar categoría de inventario', 'Electrónica' in await pg.inner_text('#main'), await pg.inner_text('#toast'))
             await nav(pg,'inventario'); await W(pg); opts=await pg.eval_on_selector_all('#fInv option','es=>es.map(e=>e.textContent)')
             ok('Filtro de inventario usa el catálogo', opts[0].startswith('Todo') and opts[-1].lower().startswith('dados de baja') and any(o.startswith('Electrónica') for o in opts), opts)
+            await nav(pg,'prestamos'); await W(pg); cls=await pg.eval_on_selector_all('#main .meter.tri','es=>es.map(e=>e.className)')
+            ok('Barra de préstamos con color por tramo', len(cls)>0 and all(any(k in c for k in ('t1','t2','t3')) for c in cls), cls)
             await nav(pg,'inicio'); await W(pg); vs=await pg.eval_on_selector_all('#main .acc button .v','es=>es.map(e=>({t:e.textContent,neg:e.classList.contains("neg")}))')
             def _n(x): return float(x['t'].replace('$','').replace(',','').replace('-',''))
             gs=[0 if (_n(x)>0 and not x['neg']) else (1 if _n(x)>0 else 2) for x in vs]
