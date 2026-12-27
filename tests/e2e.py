@@ -14,6 +14,9 @@ async def nav(pg,v):
     g={'procesos':'proc','entradas':'proc','abonos':'proc','prestamos':'proc','inventario':'cons','movimientos':'cons','facturados':'cons','catalogos':'cat'}.get(v)
     if g and await pg.get_attribute(f'#g_{g}','aria-expanded')!='true': await pg.click(f'#g_{g}'); await W(pg,150)
     if v=='catalogos': await pg.click('#drawer [data-a=navCat][data-id=cuentas]')
+    elif v in ('inventario','facturados'):
+        await pg.click('#drawer [data-a=nav][data-id=compras]'); await W(pg)
+        await pg.click(f"#main [data-a=ctab][data-id={'inv' if v=='inventario' else 'fac'}]")
     else: await pg.click(f'#drawer [data-a=nav][data-id={v}]')
     await W(pg)
 async def cat(pg,k):
@@ -61,7 +64,7 @@ async def main():
             for n in ['Comida','Transporte']: await categoria(pg,n)
             await nav(pg,'inicio')
             ok('Inicio sin pasos iniciales ni botón de nueva cuenta', await pg.locator('#main .steps').count()==0 and await pg.locator('#main [data-a=editCuenta]:not([data-id])').count()==0)
-            ok('Sin barra inferior; menú hamburguesa con secciones', await pg.locator('nav.nav').count()==0 and await pg.locator('#drawer [data-a=nav]').count()==8 and await pg.locator('#drawer [data-a=navCat]').count()==7)
+            ok('Sin barra inferior; menú hamburguesa con secciones', await pg.locator('nav.nav').count()==0 and await pg.locator('#drawer [data-a=nav]').count()==6 and await pg.locator('#drawer [data-a=navCat]').count()==7)
             ok('Carrusel de cuentas con navegación', await pg.locator('#accCar > button').count()==3 and await pg.locator('[data-a=accMove]').count()==2)
             await cat(pg,'cuentas'); await pg.click('#main [data-a=editCuenta][data-id]:has-text("Efectivo")'); await W(pg)
             ok('Efectivo siempre existe y no se puede eliminar', await pg.locator('#sheet [data-a=sheetDel]').count()==0); await pg.click('#sheet [data-a=close] >> nth=0'); await W(pg)
@@ -104,7 +107,7 @@ async def main():
             ok('Tarea facturada con archivo', 'fac.pdf' in await pg.inner_text('#main'))
             await nav(pg,'facturados'); ok('Consultas → Facturados lista la tarea', 'Arreglar puerta' in await pg.inner_text('#main .list'))
             await pg.click('[data-a=openTarea]'); await W(pg); await pg.click('[data-a=backTarea]'); await W(pg)
-            ok('Regresar vuelve a Facturados', 'Facturados' in await pg.inner_text('#main h1'))
+            ok('Regresar vuelve a Facturados', 'Mis Compras' in await pg.inner_text('#main h1') and await pg.get_attribute('#main [data-a=ctab][data-id=fac]','aria-pressed')=='true')
             await cat(pg,'fiscal'); ok('Facturas del año incluye tareas facturadas', 'Arreglar puerta' in await pg.inner_text('#main') and 'Con Factura' in await pg.inner_text('#main'))
             # tienda con concepto y categoría → tarea → compra → dashboard
             await cat(pg,'conceptos'); await pg.click('#main [data-a=editConc]'); await W(pg); await pg.fill('#f_nombre','Tacos'); await pg.select_option('#f_categoriaId',label='Comida'); await pg.click('#sOk'); await W(pg)
@@ -123,9 +126,9 @@ async def main():
             await pg.fill('#f_nombre','Préstamo DiDi'); await pg.fill('#f_monto','1200'); await pg.fill('#f_pago','120'); await pg.fill('#f_plazo','12'); await pg.click('#sOk'); await W(pg,400)
             await pg.click('[data-a=editPrest][data-id]'); await W(pg); await pg.click('#sheet [data-a=pagarPrest]'); await W(pg,400); await pg.click('#sOk'); await W(pg)
             ok('Cuota: deuda DiDi = 1500 + 1200 − 100 de capital', abs(await saldo(pg,'DiDi Card')-2600)<.01)
-            await nav(pg,'abonos'); ok('Abonos lista el préstamo y el abono hecho', await pg.locator('#main [data-a=pagarPrest]').count()>=1 and 'Abono' in await pg.inner_text('#main'))
+            await nav(pg,'prestamos'); await nav(pg,'prestamos'); ok('Préstamos muestra Abonar y el abono hecho', await pg.locator('#main [data-a=pagarPrest]').count()>=1 and 'Abono' in await pg.inner_text('#main'))
             await pg.click('#main [data-a=pagarPrest] >> nth=0'); await W(pg,400); await pg.click('#sOk'); await W(pg)
-            ok('Abonar desde Abonos baja la deuda', abs(await saldo(pg,'DiDi Card')-2500)<.01)
+            ok('Abonar desde la lista baja la deuda', abs(await saldo(pg,'DiDi Card')-2500)<.01)
             # inversión
             await cuenta(pg,'GBM','inversion','5000'); await W(pg)
             await pg.click('[data-a=valorInv]'); await W(pg,400); await pg.fill('#f_valor','5300'); await pg.click('#sOk'); await W(pg)
