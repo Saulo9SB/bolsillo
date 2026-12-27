@@ -909,6 +909,7 @@ async function guardarPrecio(tid,nombre,unit,fecha){const ti=by('tiendas',tid);i
 function formArt(aid){const t=curT();if(!t)return;const a=(t.articulos||[]).find(x=>x.id===aid)||{};
   openSheet(aid?'Editar artículo':'Agregar artículo',
    `<div class="seg" style="margin-bottom:12px"><label><input type="radio" name="clase" value="consumible" ${!a.almacenable?'checked':''}>Consumible</label><label><input type="radio" name="clase" value="almacenable" ${a.almacenable?'checked':''}>Almacenable</label></div><p class="hint" id="aHint"></p>`+
+   ((by('tiendas',t.tiendaId)?.productos||[]).length&&!aid?`<label class="f"><span>Elegir de ${esc(nom('tiendas',t.tiendaId))}</span><select id="selProd" aria-label="Elegir producto guardado"><option value="">Artículo nuevo…</option>${[...by('tiendas',t.tiendaId).productos].sort((x,y)=>x.nombre.localeCompare(y.nombre)).map(p=>`<option value="${esc(p.nombre)}" data-notc>${esc(p.nombre)} · ${money(p.precio)}</option>`).join('')}</select></label>`:'')+
    fI('nombre','Artículo',a.nombre||'','text','required autocomplete="off" list="dlProd" placeholder="Ej. Hilo azul, Máquina de coser"')+`<datalist id="dlProd">${(by('tiendas',t.tiendaId)?.productos||[]).map(p=>`<option value="${esc(p.nombre)}">`).join('')}</datalist><p class="hint" id="aPrev" style="margin-top:-6px"></p>`+
    `<div class="two">${fI('cantidad','Cantidad',a.cantidad||1,'number','inputmode="numeric" min="1" step="1"')}${fM('estimado','Costo estimado total',a.estimado??'')}</div>`+
    `<div id="aInv">${fS('invCat','Categoría en inventario',INVC.map(c=>[c,c]),a.invCat||'Herramientas')}</div>`+
@@ -917,8 +918,11 @@ function formArt(aid){const t=curT();if(!t)return;const a=(t.articulos||[]).find
    {onDel:aid?async()=>{if(await ask(`Se quitará “${a.nombre}” de la tarea.`))await put('tareas',{...t,articulos:t.articulos.filter(x=>x.id!==aid)})}:null,
     after:sh=>{const u=()=>{const al=sh.querySelector('input[name=clase]:checked').value==='almacenable';sh.querySelector('#aInv').hidden=!al;sh.querySelector('#aHint').textContent=al?'Se queda contigo (herramienta, aparato, mueble). Al comprarlo se registra el gasto y entra a tu inventario.':'Se gasta al usarlo (hilo, pegamento, comida). Al comprarlo solo se registra el gasto.'};sh.querySelectorAll('input[name=clase]').forEach(r=>r.onchange=u);u();
       const nm=sh.querySelector('#f_nombre'),es=sh.querySelector('#f_estimado'),ca=sh.querySelector('#f_cantidad'),pv=sh.querySelector('#aPrev'),gs=sh.querySelector('#f_guardar');
-      const up=(fill)=>{const p=prodDe(t.tiendaId,nm.value);if(!p){pv.textContent='';return}const q=Math.max(1,num(ca.value)||1);pv.innerHTML=`Última vez en ${esc(nom('tiendas',t.tiendaId))}: <b>${money(p.precio)}</b>${q>1?' c/u':''} · ${esc(fCorta(p.fecha))}`;if(gs)gs.checked=true;if(fill&&!num(es.value)){es.value=fmtM(String(Math.round(p.precio*q*100)/100))}};
-      nm.addEventListener('input',()=>up(true));ca.addEventListener('input',()=>up(false));up(false)}})}
+      let auto=false;const setE=v=>{es.value=fmtM(String(Math.round(v*100)/100));auto=true};
+      const up=(fill)=>{const p=prodDe(t.tiendaId,nm.value);if(!p){pv.textContent='';return}const q=Math.max(1,num(ca.value)||1);pv.innerHTML=`Precio en ${esc(nom('tiendas',t.tiendaId))}: <b>${money(p.precio)}</b> c/u × ${q} = <b>${money(p.precio*q)}</b> · puedes cambiar el costo si hoy es otro`;if(gs)gs.checked=true;if((fill&&!num(es.value))||auto)setE(p.precio*q)};
+      es.addEventListener('input',()=>{auto=false});
+      nm.addEventListener('input',()=>up(true));ca.addEventListener('input',()=>up(false));up(false);
+      const sp=sh.querySelector('#selProd');if(sp)sp.onchange=()=>{if(!sp.value){nm.value='';es.value='';auto=false;pv.textContent='';nm.focus();return}nm.value=sp.value;ca.value=1;auto=true;up(true)}}})}
 function formComprar(aid){const t=curT();const a=t?.articulos?.find(x=>x.id===aid);if(!a)return;
   if(!S.cuentas.length){toast('Primero da de alta una cuenta');formCuenta();return}
   const msiO=[['0','De contado'],['3','3 MSI'],['6','6 MSI'],['12','12 MSI']];
