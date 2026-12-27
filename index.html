@@ -901,10 +901,10 @@ async function borrarMov(m){await del('movimientos',m.id);const iv=S.inventario.
 function formTarea(id){const t=by('tareas',id)||{estado:'pendiente',prioridad:'media'};
   openSheet(id?'Editar tarea':'Nueva tarea',
    fI('titulo','Qué hay que hacer',t.titulo||'','text','required autocomplete="off" maxlength="60" placeholder="Empieza con un verbo: Coser mi pantalón"')+fT('detalle','Detalle (opcional)',t.detalle||'')+
+   fS('tiendaId','Proveedor',oC('tiendas','Sin proveedor'),t.tiendaId)+`<p class="hint" id="tTienda"></p>`+
    `<label class="sw"><span><b>Urgente</b><small>Aparece primero en tu lista</small></span><input type="checkbox" role="switch" name="urgente" id="f_urgente" ${t.prioridad==='alta'?'checked':''}><i></i></label>`+
    `<label class="sw"><span><b>Fecha límite y aviso</b><small>Te aviso ese día y si se vence</small></span><input type="checkbox" role="switch" name="conFecha" id="f_conFecha" ${t.fechaLimite?'checked':''}><i></i></label>`+
    `<div id="tFecha" ${t.fechaLimite?'':'hidden'}>${fI('fechaLimite','¿Para cuándo?',t.fechaLimite||'','date')}<div class="chips" style="margin-top:-4px">${[['Hoy',0],['Mañana',1],['En 3 días',3],['En una semana',7]].map(([l,d])=>`<button type="button" class="chip" data-a="qFecha" data-id="${d}">${l}</button>`).join('')}</div></div>`+
-   fS('tiendaId','Proveedor',oC('tiendas','Sin proveedor'),t.tiendaId)+`<p class="hint" id="tTienda"></p>`+
    (t.estado==='hecha'?`<p class="hint">Las tareas hechas se guardan como historial y no se pueden eliminar.</p>`:''),
    async v=>{if(!v.titulo.trim()){toast('Escribe qué hay que hacer');return false}
      const fl=v.conFecha?v.fechaLimite:'';if(v.conFecha&&!fl){toast('Elige la fecha o apaga el interruptor');return false}
