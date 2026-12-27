@@ -192,7 +192,7 @@ async def main():
             ok('IMSS valida el NSS', await pg.is_visible('#sheet.on')); await pg.fill('#f_nss','12345678901'); await pg.fill('#f_umf','51'); await pg.click('#sOk'); await W(pg)
             ok('Catálogo de datos IMSS guarda y muestra', '12 34 56 7890 1' in await pg.inner_text('#main') and 'SAULO BRANDI' in await pg.inner_text('#main'))
             await cat(pg,'sistemas'); await pg.click('[data-a=vCrear]'); await W(pg); await pg.fill('#f_mk1','claveprueba1'); await pg.fill('#f_mk2','claveprueba1'); await pg.click('#sOk'); await W(pg,1500)
-            await pg.click('#main [data-a=editSis]'); await W(pg); await pg.fill('#f_red','Instagram'); await pg.fill('#f_usuario','@saulo'); await pg.fill('#f_pw','Secreta#2026'); await pg.click('#sOk'); await W(pg,800)
+            await pg.click('#main [data-a=editSis]'); await W(pg); await pg.select_option('#f_redSel','Instagram'); await pg.fill('#f_usuario','@saulo'); await pg.fill('#f_pw','Secreta#2026'); await pg.click('#sOk'); await W(pg,800)
             raw=await pg.evaluate("(async()=>{const d=await new Promise(r=>{const q=indexedDB.open('bolsillo');q.onsuccess=()=>r(q.result)});return await new Promise(r=>{const t=d.transaction('sistemas').objectStore('sistemas').getAll();t.onsuccess=()=>r(JSON.stringify(t.result))})})()")
             ok('Contraseña guardada cifrada', 'Secreta#2026' not in raw and '"ct"' in raw and 'Instagram' in raw)
             await pg.click('[data-a=vBloquear]'); await W(pg); await pg.click('#main .rowb[data-a=editSis]'); await W(pg); await pg.fill('#f_mk','mala'); await pg.click('#sOk'); await W(pg,1500)
