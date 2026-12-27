@@ -30,6 +30,28 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 .meter.tri{height:8px}.meter.tri i{transition:width .3s,background .3s}.meter.t1 i{background:#e0533d}.meter.t2 i{background:#e9b308}.meter.t3 i{background:#22a35a}
+.fyear{margin-top:14px}.fyear select{max-width:160px}
+.fsum{margin-top:14px;display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+.fsum-main{background:linear-gradient(135deg,var(--pri),#4f46e5);color:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:2px}
+.fsum-main span,.fsum-main small{opacity:.85;font-size:13px}.fsum-main b{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.fsum-side{display:grid;gap:10px}.fsum-side div{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:10px 12px;display:flex;flex-direction:column}
+.fsum-side span{font-size:12.5px;color:var(--mut)}.fsum-side b{font-size:18px;font-weight:700}.fded{color:var(--pri)}.fpend{color:#b45309}
+.flist{display:grid;gap:10px}
+.fact{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:14px 16px;border-left:4px solid #f59e0b}
+.fact.ok{border-left-color:#14b8a6}
+.fact-h{display:flex;gap:10px;align-items:flex-start}.fact-h .grow{flex:1;min-width:0}.fact-t{display:block;font-weight:700;font-size:16px}.fact-m{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.fact-v{font-size:17px;font-weight:700;white-space:nowrap}
+.fact-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.fchip{font-size:12.5px;padding:3px 9px;border-radius:999px;background:var(--pan);color:var(--mut)}.fchip b{color:var(--ink)}
+.fchip.ded{background:color-mix(in srgb,var(--pri) 12%,transparent);color:var(--pri)}.fchip.ded b{color:var(--pri)}
+.fst{font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px}.fst::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+.fst.pend{color:#b45309}.fst.ok{color:#0f766e}
+.fact-a{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}.fact-a:empty{display:none}
+.fuso{padding:10px 0;border-bottom:1px solid var(--line)}.fuso:last-child{border-bottom:0}.fuso-h{display:flex;justify-content:space-between;gap:10px;font-size:14px}.fuso small{color:var(--mut);font-size:12px}
+.fuso .meter{margin:6px 0 4px}.fuso .meter i{background:#94a3b8}.fuso .meter.fd i{background:var(--pri)}
+.fgo{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:22px;padding:14px 16px;border:0;cursor:pointer;color:inherit;font:inherit}
+.fgo b{display:block}.fgo small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.fgo .chev{font-size:24px;color:var(--mut)}
+@media(max-width:380px){.fsum{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -561,13 +583,27 @@ async function asegurarEfectivo(){if(efeOk||S.cuentas.some(c=>c.tipo==='efectivo
 let efeOk=false;
 function vCompras(){const t=ui.ct==='fac'?'fac':'inv';
   const tabs=`<section><p class="kick">Consultas</p><h1>Mis Compras</h1><div class="seg" style="margin-top:14px" role="tablist" aria-label="Mis compras"><button role="tab" data-a="ctab" data-id="inv" aria-pressed="${t==='inv'}" aria-selected="${t==='inv'}">Inventario</button><button role="tab" data-a="ctab" data-id="fac" aria-pressed="${t==='fac'}" aria-selected="${t==='fac'}">Facturados</button></div></section>`;
-  const body=t==='fac'?vFacturados().replace('<p class="kick">Consultas</p><h1>Facturados</h1>',''):vInv().replace('<p class="kick">Inventarios</p>','');
+  const body=t==='fac'?vFacturados():vInv().replace('<p class="kick">Inventarios</p>','');
   return tabs+body}
-function vFacturados(){
-  const ts=S.tareas.filter(t=>t.facturado).sort((a,b)=>(b.creado||0)-(a.creado||0));
-  const tot=ts.reduce((s,t)=>s+costo(t).real,0),sinA=ts.filter(t=>!(t.facturas||[]).length).length;
-  return `<section><p class="kick">Consultas</p><h1>Facturados</h1><p class="lead">Las tareas que marcaste como facturadas.</p>${ts.length?`<div class="pan" style="margin-top:14px;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center"><span>${ts.length} tarea${ts.length>1?'s':''} facturada${ts.length>1?'s':''}${sinA?`<br><small style="color:var(--mut)">${sinA} sin archivo de factura</small>`:''}</span><span style="text-align:right"><small style="color:var(--mut)">Gastado</small><br><b class="amt" style="font-size:20px">${money(tot)}</b></span></div>`:''}</section>
-   <section class="sec">${ts.length?`<div class="list">${ts.map(rowTarea).join('')}</div>`:`<p class="empty">Aún no hay tareas facturadas. Abre una tarea y activa “Facturado”.</p>`}</section>`}
+function factItems(){const anioT=t=>{const fz=(t.articulos||[]).filter(x=>x.comprado&&x.fecha).map(x=>String(x.fecha));return fz.length?fz.sort().pop().slice(0,4):String(new Date(t.creado||Date.now()).getFullYear())};
+  return [...S.tareas.filter(t=>t.facturado).map(t=>({k:'t',id:t.id,yr:anioT(t),t:t.titulo,sub:provsT(t).join(', '),uso:t.usoCfdi||'G03',monto:costo(t).real,ok:(t.facturas||[]).length>0,nA:(t.facturas||[]).length,f:(t.articulos||[]).filter(a=>a.fecha).map(a=>a.fecha).sort().pop()||''})),
+    ...S.movimientos.filter(m=>m.factura).map(m=>({k:'m',id:m.id,yr:String(m.fecha).slice(0,4),t:m.concepto||'Gasto',sub:nom('tiendas',m.tiendaId)||nom('cuentas',m.cuentaId),uso:m.factura.uso||'G03',monto:num(m.monto),ok:m.factura.estado==='recibida',est:m.factura.estado,f:m.fecha}))].sort((a,b)=>String(b.f).localeCompare(String(a.f)))}
+function vFacturados(){const all=factItems(),hy=hoy().slice(0,4),yrs=[...new Set([hy,...all.map(x=>x.yr)])].sort().reverse(),yr=yrs.includes(ui.fy)?ui.fy:hy;
+  const items=all.filter(x=>x.yr===yr),tot=items.reduce((a,x)=>a+x.monto,0),ded=items.filter(x=>x.uso[0]==='D').reduce((a,x)=>a+x.monto,0),pend=items.filter(x=>!x.ok).length;
+  const ff=ui.ff==='pend'?'pend':'todas',ls=ff==='pend'?items.filter(x=>!x.ok):items;
+  let h=`<section><p class="lead">Tus compras con factura: cuánto llevas, qué es deducible y qué archivos te faltan.</p>
+   <div class="fyear">${yrs.length>1?`<label class="f" style="margin:0"><span>Año</span><select id="fYr" aria-label="Año de las facturas">${yrs.map(y=>`<option value="${y}" ${y===yr?'selected':''}>${y}</option>`).join('')}</select></label>`:`<h2 style="margin:0">Facturas ${esc(yr)}</h2>`}</div>`;
+  if(!items.length)return h+`<p class="empty" style="margin-top:14px">Aún no tienes facturas en ${esc(yr)}. Abre una tarea y activa <b>Facturado</b>, o marca “Pedir factura” al registrar un gasto.</p></section>`;
+  h+=`<div class="fsum"><div class="fsum-main"><span>Facturado en ${esc(yr)}</span><b>${money(tot)}</b><small>${items.length} ${items.length===1?'Factura':'Facturas'}</small></div><div class="fsum-side"><div><span>Deducible</span><b class="fded">${money(ded)}</b></div><div><span>Por Completar</span><b class="${pend?'fpend':''}">${pend}</b></div></div></div>
+   <div class="seg" style="margin:16px 0 12px" role="group" aria-label="Filtrar facturas"><button data-a="ffil" data-id="todas" aria-pressed="${ff==='todas'}">Todas (${items.length})</button><button data-a="ffil" data-id="pend" aria-pressed="${ff==='pend'}">Por Completar (${pend})</button></div>`;
+  h+=ls.length?`<div class="flist">${ls.map(x=>{const d=x.uso[0]==='D',st=x.ok?(x.k==='t'?'Con Archivo':'Recibida'):(x.k==='t'?'Falta Archivo':(FEST[x.est]||'Por Pedir'));
+    return `<article class="fact ${x.ok?'ok':'pend'}"><div class="fact-h"><div class="grow"><span class="fact-t">${esc(capN(x.t))}</span><span class="fact-m">${x.f?esc(fCorta(x.f)):''}${x.f&&x.sub?' · ':''}${esc(x.sub||'')}</span></div><b class="fact-v">${money(x.monto)}</b></div>
+     <div class="fact-c"><span class="fchip ${d?'ded':''}" title="${esc(USOS[x.uso]||'')}" data-notc><b>${esc(x.uso)}</b> ${esc(USOS[x.uso]||'')}</span><span class="fst ${x.ok?'ok':'pend'}">${st}</span></div>
+     <div class="fact-a">${x.k==='t'?`${!x.ok&&assets?`<label class="btn sm pri" style="display:inline-grid;place-items:center;cursor:pointer">Subir factura<input type="file" accept="application/pdf,.pdf,text/xml,.xml,image/*" data-fact="${esc(x.id)}" hidden></label>`:''}<button class="btn sm ghost" data-a="openTarea" data-id="${esc(x.id)}">${x.ok?`Ver ${x.nA>1?x.nA+' archivos':'archivo'} y tarea`:'Ver tarea'}</button>`:`${x.est==='pendiente'?`<button class="btn sm ghost" data-a="facEstado" data-id="${esc(x.id)}" data-e="solicitada">Ya la pedí</button>`:''}${!x.ok?`<button class="btn sm pri" data-a="facEstado" data-id="${esc(x.id)}" data-e="recibida">Ya la recibí</button>`:''}`}</div></article>`}).join('')}</div>`:`<p class="empty">Todo completo: no te falta ninguna factura de ${esc(yr)}.</p>`;
+  const porUso={};items.forEach(x=>porUso[x.uso]=(porUso[x.uso]||0)+x.monto);const pu=Object.entries(porUso).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...pu.map(x=>x[1]));
+  h+=`<div class="sh" style="margin-top:24px"><h2>Por Uso de CFDI</h2></div><div class="pan" style="padding:6px 16px">${pu.map(([u,v])=>`<div class="fuso"><div class="fuso-h"><span data-notc><b>${esc(u)}</b> · ${esc(USOS[u]||u)}</span><span class="amt">${money(v)}</span></div><div class="meter ${u[0]==='D'?'fd':''}"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><small>${items.filter(x=>x.uso===u).length} registro${items.filter(x=>x.uso===u).length===1?'':'s'}${u[0]==='D'?' · deducción personal':''}</small></div>`).join('')}</div>
+   <p class="hint" style="margin-top:16px;font-size:12.5px">Para deducir gastos personales normalmente se pagan con tarjeta o transferencia, no en efectivo, y la factura debe venir a tu RFC. Confirma requisitos y topes vigentes en el SAT o con tu contador.</p>`;
+  return h+'</section>'}
 function vProcesos(){
   if(ui.t&&by('tareas',ui.t))return vTarea(by('tareas',ui.t));
   const FS={abiertas:'Abiertas',pendiente:'Pendientes',curso:'En Curso',hecha:'Hechas',todas:'Todas'};
@@ -683,20 +719,7 @@ function vCatalogos(solo){
       <dl class="fdl"><div><dt>RFC</dt><dd>${esc(f.rfc)}</dd></div><div><dt>CP</dt><dd>${esc(f.cp)}</dd></div><div class="w"><dt>Régimen</dt><dd>${esc(f.regimen)} · ${esc(REGS[f.regimen]||'')}</dd></div>${f.correo?`<div class="w"><dt>Correo</dt><dd>${esc(f.correo)}</dd></div>`:''}</dl>
       <div class="acts" style="margin-top:12px"><button class="btn pri" data-a="copiarFiscal" data-id="${esc(f.id)}">Copiar datos</button><a class="btn ghost" style="display:inline-grid;place-items:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(textoFiscal(f))}" target="_blank" rel="noopener">Enviar por WhatsApp</a></div></div>`).join('')
       :`<p class="empty"><b>Guarda tus datos para facturar.</b> Con tu Constancia de Situación Fiscal a la mano: nombre, RFC, código postal y régimen. Luego los copias o los mandas por WhatsApp al dentista, al médico o a la escuela.</p>`;
-    const anioT=t=>{const fz=(t.articulos||[]).filter(x=>x.comprado&&x.fecha).map(x=>String(x.fecha));return fz.length?fz.sort().pop().slice(0,4):t.creado?String(new Date(t.creado).getFullYear()):yr};
-    const items=[...S.tareas.filter(t=>t.facturado&&anioT(t)===yr).map(t=>({k:'t',id:t.id,t:t.titulo,sub:provsT(t).join(', '),uso:t.usoCfdi||'G03',monto:costo(t).real,ok:(t.facturas||[]).length>0,f:(t.articulos||[]).filter(a=>a.fecha).map(a=>a.fecha).sort().pop()||''})),
-      ...S.movimientos.filter(m=>m.factura&&String(m.fecha).startsWith(yr)).map(m=>({k:'m',id:m.id,t:m.concepto||'Gasto',sub:nom('tiendas',m.tiendaId)||nom('cuentas',m.cuentaId),uso:m.factura.uso||'G03',monto:num(m.monto),ok:m.factura.estado==='recibida',est:m.factura.estado,f:m.fecha}))].sort((a,b)=>String(b.f).localeCompare(String(a.f)));
-    const tot=items.reduce((a,x)=>a+x.monto,0),ded=items.filter(x=>x.uso[0]==='D').reduce((a,x)=>a+x.monto,0),pend=items.filter(x=>!x.ok).length;
-    const ff=ui.ff==='pend'?'pend':'todas',ls=ff==='pend'?items.filter(x=>!x.ok):items;
-    h+=`<div class="sh" style="margin-top:26px"><h2>Facturas ${esc(yr)}</h2></div>`;
-    if(!items.length)h+=`<p class="empty">Aún no tienes facturas este año. Abre una tarea y activa <b>Facturado</b>, o marca “Pedir factura” al registrar un gasto. Aquí verás cuánto llevas deducible y qué archivos te faltan.</p>`;
-    else{h+=`<div class="trio"><div><b>${money(tot)}</b><span>Facturado</span></div><div><b class="pos">${money(ded)}</b><span>Deducible</span></div><div><b class="${pend?'neg':''}">${pend}</b><span>Por completar</span></div></div>
-      <div class="seg" style="margin:14px 0 10px" role="group" aria-label="Filtrar facturas"><button data-a="ffil" data-id="todas" aria-pressed="${ff==='todas'}">Todas (${items.length})</button><button data-a="ffil" data-id="pend" aria-pressed="${ff==='pend'}">Por completar (${pend})</button></div>`;
-      h+=ls.length?`<div class="list">${ls.map(x=>`<div class="row setrow" style="cursor:default"><span class="grow"><span class="t">${esc(x.t)}</span><span class="s">${x.f?esc(fCorta(x.f))+' · ':''}${x.sub?esc(x.sub)+' · ':''}<span class="pill ${x.uso[0]==='D'?'hecha':''}" title="${esc(USOS[x.uso]||'')}">${esc(x.uso)}</span> ${x.ok?`<span class="pill hecha">${x.k==='t'?'Con Archivo':'Recibida'}</span>`:`<span class="pill alta">${x.k==='t'?'Falta Archivo':esc(FEST[x.est]||'Por Pedir')}</span>`}</span></span><span class="amt">${money(x.monto)}</span>
-        <span class="setbtns">${x.k==='t'?`${!x.ok&&assets?`<label class="btn sm pri" style="display:inline-grid;place-items:center;cursor:pointer">Subir factura<input type="file" accept="application/pdf,.pdf,text/xml,.xml,image/*" data-fact="${esc(x.id)}" hidden></label>`:''}<button class="btn sm ghost" data-a="openTarea" data-id="${esc(x.id)}">Ver tarea</button>`:`${x.est==='pendiente'?`<button class="btn sm ghost" data-a="facEstado" data-id="${esc(x.id)}" data-e="solicitada">Ya la pedí</button>`:''}${!x.ok?`<button class="btn sm pri" data-a="facEstado" data-id="${esc(x.id)}" data-e="recibida">Recibida</button>`:''}`}</span></div>`).join('')}</div>`:`<p class="empty">Todo completo: no te falta ninguna factura de ${esc(yr)}.</p>`;
-      const porUso={};items.forEach(x=>porUso[x.uso]=(porUso[x.uso]||0)+x.monto);
-      h+=`<p class="hint" style="margin:16px 0 6px">Por uso de CFDI</p><div class="list">${Object.entries(porUso).sort((a,b)=>b[1]-a[1]).map(([u,v])=>`<div class="row" style="cursor:default"><span class="grow"><span class="t">${esc(u)} · ${esc(USOS[u]||u)}</span><span class="s">${items.filter(x=>x.uso===u).length} registro(s)${u[0]==='D'?' · deducción personal':''}</span></span><span class="amt">${money(v)}</span></div>`).join('')}</div>`}
-    h+=`<p class="hint small" style="margin-top:16px;font-size:12.5px">Para deducir gastos personales normalmente se pagan con tarjeta o transferencia, no en efectivo, y la factura debe venir a tu RFC. Confirma requisitos y topes vigentes en el SAT o con tu contador.</p>`}
+    h+=`<button class="pan fgo" data-a="goFact"><span class="grow"><b>Tus facturas</b><small>Lo facturado, lo deducible y los archivos que te faltan están en Mis Compras → Facturados.</small></span><span class="chev" aria-hidden="true">›</span></button>`}
   else if(c==='prestamos'){const act=S.prestamos.filter(x=>x.estado!=='liquidado');
     const debe=act.reduce((a,x)=>a+prestInfo(x).capPend,0),cuotas=act.reduce((a,x)=>a+mensual({monto:x.pago,frecuencia:x.frecuencia}),0);
     h+=`<div class="acts" style="margin:0 0 12px"><button class="btn pri" data-a="editPrest">Nuevo</button></div>`;
@@ -798,6 +821,7 @@ function bindView(){
   const fd1=$('#main #f_d1'),fd2=$('#main #f_d2');if(fd1&&fd2){const ch=()=>{let a=fd1.value,b=fd2.value;if(a&&b&&a>b)[a,b]=[b,a];ui.rg='custom';ui.d1=a;ui.d2=b;render()};fd1.onchange=ch;fd2.onchange=ch}
   const fr=$('#fRango');if(fr)fr.onchange=()=>{if(fr.value!=='custom')A.rango(fr.value)};
   const fiv=$('#fInv');if(fiv)fiv.onchange=()=>{ui.fi=fiv.value;render()};
+  const fyr=$('#fYr');if(fyr)fyr.onchange=()=>{ui.fy=fyr.value;render()};
   const fe=$('#fEstado');if(fe)fe.onchange=()=>{ui.fe=fe.value;ui.keep=[];render()};
   const fq=$('#fQ'),fc=$('#fCta'),ft=$('#fTipo');
   if(fq)fq.oninput=()=>{ui.q=fq.value;clearTimeout(fq.t);fq.t=setTimeout(render,180)};
@@ -1230,6 +1254,7 @@ const A={
   menuClose:()=>closeMenu(),
   grpToggle:g=>{const b=$('#g_'+g),l=$('#l_'+g),o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);l.hidden=!o},
   editInvCat:id=>formInvCat(id??null),
+  goFact:()=>{ui.v='compras';ui.ct='fac';render()},
   navCat:id=>{closeMenu();ui.v='catalogos';ui.cat=id;render()},
   nav:id=>{closeMenu();ui.keep=[];if(id==='movimientos'){ui.mc='';ui.mt='';ui.q=''}if(ui.v===id&&id==='procesos'){ui.p=null;ui.t=null}ui.v=id;render()},
   back:()=>{ui.p=null;ui.t=null;render()},
