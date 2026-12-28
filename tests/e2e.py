@@ -94,6 +94,7 @@ async def main():
             await pg.fill('#f_nombre','Taladro'); await pg.fill('#f_estimado','900'); await pg.click('#sOk'); await W(pg)
             await pg.click('[data-a=comprarArt]'); await W(pg); await pg.click('#sOk'); await W(pg)
             ok('Tarea se completa al comprar todos sus artículos', 'aria-pressed="true"' in await pg.inner_html('#main .seg') and 'Hecha' in await pg.inner_text('#main .seg [aria-pressed=true]'))
+            ok('Editar Tarea junto a Facturado', await pg.locator('#main .tfrow [data-a=editTarea]:has-text("Editar Tarea")').count()==1)
             await pg.click('[data-a=editTarea][data-id]'); await W(pg)
             ok('Tarea hecha no se puede eliminar', await pg.locator('#sheet [data-a=sheetDel]').count()==0); await pg.click('#sheet [data-a=close] >> nth=0'); await W(pg)
             await nav(pg,'inventario'); ok('Compra almacenable entra al inventario', 'Taladro' in await pg.inner_text('#main'))
