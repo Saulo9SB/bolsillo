@@ -226,6 +226,11 @@ async def main():
             ok('Planificación → Tareas siempre abre la lista', 'Cada tarea lleva' in await pg.inner_text('#main') and await pg.locator('#main [data-a=backTarea]').count()==0)
             await pg.click('#main [data-a=openTarea] >> nth=0'); await W(pg); await cat(pg,'ajustes'); await pg.go_back(); await W(pg,300); await pg.go_back(); await W(pg,300); await nav(pg,'procesos'); await W(pg)
             ok('Tras ir atrás, Tareas sigue abriendo la lista', 'Cada tarea lleva' in await pg.inner_text('#main'))
+            await pg.select_option('#fEstado','todas'); await W(pg,200)
+            st=await pg.eval_on_selector_all('#main .list > .row','es=>es.map(e=>e.classList.contains("hecharow")?2:(e.querySelector(".pill.curso")?0:1))')
+            ok('Todas: en curso, pendientes y al final hechas', st==sorted(st) and 2 in st, st)
+            ok('Sin puntos dobles en la lista', ' · · ' not in await pg.inner_text('#main .list'))
+            await pg.select_option('#fEstado','abiertas'); await W(pg,200)
             ok('Sin errores de JavaScript', not errs, errs[:3])
             await b.close()
     finally:
