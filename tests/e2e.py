@@ -231,6 +231,12 @@ async def main():
             ok('Todas: en curso, pendientes y al final hechas', st==sorted(st) and 2 in st, st)
             ok('Sin puntos dobles en la lista', ' · · ' not in await pg.inner_text('#main .list'))
             await pg.select_option('#fEstado','abiertas'); await W(pg,200)
+            await nav(pg,'movimientos'); await W(pg); allm=await pg.evaluate("1")
+            await pg.fill('#fQ','tacos'); await W(pg,500); r1=await pg.inner_text('#main')
+            await pg.fill('#fQ','TÁCOS'); await W(pg,500); r2=await pg.inner_text('#main')
+            ok('Búsqueda en Transacciones sin importar acentos ni mayúsculas', 'en todas las fechas' in r1 and r1.count('Tacos')>0 and r1.split('Buscando')[1][:80].split('·')[1]==r2.split('Buscando')[1][:80].split('·')[1], (r1[:200],))
+            ok('El cuadro de búsqueda conserva el foco al escribir', await pg.evaluate("document.activeElement && document.activeElement.id")=='fQ')
+            await pg.fill('#fQ',''); await W(pg,400)
             ok('Sin errores de JavaScript', not errs, errs[:3])
             await b.close()
     finally:
