@@ -801,10 +801,10 @@ function formInv(id){const x=by('inventario',id)||{cantidad:1,fecha:hoy(),catego
 /* ---------- render ---------- */
 let raf=0;
 function render(){if(raf)return;raf=requestAnimationFrame(draw)}
-const HK=['v','cat','t','ct','from'];let histOn=false,restoring=false;
-const snapH=()=>{const o={};HK.forEach(k=>o[k]=ui[k]??null);return o};
+const HK=['v','cat','t','ct','from'];let histOn=false,restoring=false,histRep=false;
+const snapH=()=>{const o={};HK.forEach(k=>o[k]=ui[k]??null);if(o.v!=='procesos')o.t=null;return o};
 const sameH=(a,b)=>!!a&&!!b&&HK.every(k=>(a[k]??null)===(b[k]??null));
-function syncHist(){try{const s=snapH();if(!histOn){histOn=true;history.replaceState({bp:s,n:0},'');return}if(restoring){restoring=false;return}if(!sameH(history.state?.bp,s))history.pushState({bp:s,n:(history.state?.n||0)+1},'')}catch(e){}}
+function syncHist(){try{const s=snapH();if(!histOn){histOn=true;history.replaceState({bp:s,n:0},'');return}if(restoring){restoring=false;histRep=false;return}if(histRep){histRep=false;history.replaceState({bp:s,n:history.state?.n||0},'');return}if(!sameH(history.state?.bp,s))history.pushState({bp:s,n:(history.state?.n||0)+1},'')}catch(e){}}
 addEventListener('popstate',e=>{const keep=()=>{try{history.pushState({bp:snapH(),n:(e.state?.n||0)+1},'')}catch(_){}};
   if($('#sheet').classList.contains('on')){closeSheet();keep();return}
   if($('#drawer').classList.contains('on')){closeMenu();keep();return}
@@ -1256,10 +1256,10 @@ const A={
   grpToggle:g=>{const b=$('#g_'+g),l=$('#l_'+g),o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);l.hidden=!o},
   editInvCat:id=>formInvCat(id??null),
   goFact:()=>{ui.v='compras';ui.ct='fac';render()},
-  navCat:id=>{closeMenu();ui.v='catalogos';ui.cat=id;render()},
-  nav:id=>{closeMenu();ui.keep=[];if(id==='movimientos'){ui.mc='';ui.mt='';ui.q=''}if(ui.v===id&&id==='procesos'){ui.p=null;ui.t=null}ui.v=id;render()},
+  navCat:id=>{closeMenu();ui.t=null;ui.from=null;ui.v='catalogos';ui.cat=id;render()},
+  nav:id=>{closeMenu();ui.keep=[];ui.t=null;ui.p=null;ui.from=null;if(id==='movimientos'){ui.mc='';ui.mt='';ui.q=''}if(ui.v===id&&id==='procesos'){ui.p=null;ui.t=null}ui.v=id;render()},
   back:()=>{ui.p=null;ui.t=null;render()},
-  backTarea:()=>{if(history.state?.n>0){history.back();return}ui.t=null;if(ui.from==='facturados'){ui.v='compras';ui.ct='fac';ui.from=null}render()},
+  backTarea:()=>{histRep=true;ui.t=null;if(ui.from==='facturados'){ui.v='compras';ui.ct='fac';ui.from=null}render()},
   delFactura:id=>delFactura(id),
   ctab:id=>{ui.ct=id;render()},
   vCrear:()=>openSheet('Crear clave maestra',`<p class="hint" style="margin-top:0">Mínimo 8 caracteres. <b class="neg">Si la olvidas, tus contraseñas guardadas no se pueden recuperar.</b></p>`+fI('mk1','Clave maestra','','password','autocomplete="new-password" required')+fI('mk2','Repítela','','password','autocomplete="new-password" required'),async v=>{if(v.mk1.length<8){toast('Usa al menos 8 caracteres');return false}if(v.mk1!==v.mk2){toast('No coinciden');return false}const salt=crypto.getRandomValues(new Uint8Array(16)),it=210000,k=await vDerive(v.mk1,salt,it);await put('sistemas',{id:'vault',salt:vb64(salt),it,check:await vEnc(k,'bolsillo-ok')});vKey=k;vTouch();toast('Clave maestra creada')},{ok:'Crear'}),

@@ -220,6 +220,12 @@ async def main():
             await pg.go_back(); await W(pg,300); ok('Atrás desde Tareas vuelve a Inicio', (await pg.inner_text('#main'))[:40]==home, home)
             await pg.click('#burger'); await W(pg,300); await pg.go_back(); await W(pg,300)
             ok('Atrás cierra el menú sin cambiar de pantalla', not await pg.evaluate("document.querySelector('#drawer').classList.contains('on')") and (await pg.inner_text('#main'))[:40]==home)
+            await nav(pg,'procesos'); await W(pg); await pg.click('#main [data-a=openTarea] >> nth=0'); await W(pg); await pg.click('#main [data-a=backTarea]'); await W(pg,300)
+            ok('Botón ‹ Tareas regresa a la lista', 'Cada tarea lleva' in await pg.inner_text('#main'))
+            await pg.click('#main [data-a=openTarea] >> nth=0'); await W(pg); await cat(pg,'ajustes'); await nav(pg,'procesos'); await W(pg)
+            ok('Planificación → Tareas siempre abre la lista', 'Cada tarea lleva' in await pg.inner_text('#main') and await pg.locator('#main [data-a=backTarea]').count()==0)
+            await pg.click('#main [data-a=openTarea] >> nth=0'); await W(pg); await cat(pg,'ajustes'); await pg.go_back(); await W(pg,300); await pg.go_back(); await W(pg,300); await nav(pg,'procesos'); await W(pg)
+            ok('Tras ir atrás, Tareas sigue abriendo la lista', 'Cada tarea lleva' in await pg.inner_text('#main'))
             ok('Sin errores de JavaScript', not errs, errs[:3])
             await b.close()
     finally:
