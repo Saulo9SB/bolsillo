@@ -17,7 +17,7 @@ App personal instalable (PWA) que funciona sin internet y guarda los datos en el
 
 ## Páginas (accesos directos)
 
-**Catálogos → Páginas** guarda ligas a tus sitios: tócalas para abrirlas, **Nueva** para agregar. Para llegar directo, mantén presionado el ícono de Bolsillo y elige **Mis páginas**; también puedes arrastrar esa opción a la pantalla principal.
+**Catálogos → Páginas** guarda ligas a tus sitios: tócalas para abrirlas, **Agregar** para sumar otra (liga, nombre, Guardar). También aparecen en **Inicio → Mis Páginas** para abrirlas con un toque. Para llegar directo, mantén presionado el ícono de Bolsillo y elige **Mis páginas**; también puedes arrastrar esa opción a la pantalla principal.
 
 ## Pasar tus datos desde la versión en Claude
 
