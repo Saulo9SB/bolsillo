@@ -392,9 +392,6 @@ body{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
 .pags{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .pagc{position:relative;background:var(--card);border-radius:18px;box-shadow:var(--sh)}
 .paga{display:grid;justify-items:center;align-content:start;gap:4px;height:100%;padding:22px 12px 16px;text-align:center;text-decoration:none;color:inherit;border-radius:18px}
-.pagq{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}
-.pagb{flex:0 0 88px;display:grid;justify-items:center;align-content:start;text-align:center;text-decoration:none;color:inherit;padding:6px 2px;border-radius:14px}
-.pagb b{font-size:13px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.pagb:active{background:var(--pan)}.pagb:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:-2px}
 .paga:active{background:var(--pan)}
 .pagi{position:relative;overflow:hidden;width:60px;height:60px;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:26px;margin-bottom:6px}
 .pagi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -537,7 +534,6 @@ function vInicio(){
    <div class="hrow"><div><span>Disponible</span><b>${money(bancos)}</b></div><div><span>Deudas</span><b>${money(deuda)}</b></div><div><span>Patrimonio neto</span><b>${money(patri)}</b></div></div></div>
   <div class="figs"><div><span>Por pagar en 30 días</span><b>${money(porPagar)}</b></div><div><span>Por gastar en tareas</span><b>${money(pend)}</b></div></div></section>`;
   const cs=ordenCtas(S.cuentas.filter(c=>c.tipo!=='prestamo'));
-  h+=vPagsInicio();
   h+=`<section class="sec"><div class="sh"><h2>Cuentas</h2>${cs.length>1?`<span class="accnav"><button class="btn sm ghost" data-a="accMove" data-id="-1" aria-label="Cuenta anterior">‹</button><button class="btn sm ghost" data-a="accMove" data-id="1" aria-label="Cuenta siguiente">›</button></span>`:''}</div>${cs.length?`<div class="acc" id="accCar" tabindex="0" aria-label="Carrusel de cuentas">${cs.map(cardCuenta).join('')}</div>${cs.length>1?`<div class="accdots" aria-hidden="true">${cs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`:`<p class="empty">Aún no tienes cuentas. Agrégalas en Catálogos → Cuentas.</p>`}</section>`;
   h+=`<section class="sec"><div class="sh"><h2>Entradas y salidas</h2><span class="mut">Sin transferencias</span></div>
    <div class="trio"><div><b class="pos">${money(e)}</b><span>Entradas</span></div><div><b class="neg">${money(s)}</b><span>Salidas</span></div><div><b class="${neto<0?'neg':''}">${money(neto)}</b><span>Neto</span></div></div>
@@ -1021,9 +1017,12 @@ function textoFiscal(f,uso){return [`Datos para factura`,`Nombre o razón social
 const PAG0=[
   {id:'pag-sistemas',nombre:'Sistemas',url:'https://saulo9sb.github.io/Sistemas/',nota:'Enciclopedia de tecnología y ciberseguridad',icono:'https://saulo9sb.github.io/Sistemas/icon.svg'},
   {id:'pag-cuantica',nombre:'Cuántica',url:'https://saulo9sb.github.io/Cuantica/',nota:'Curso de computación cuántica',icono:'https://saulo9sb.github.io/Cuantica/icon.svg'},
-  {id:'pag-resila',nombre:'RESILA Marketing',url:'https://saulo9sb.github.io/resila-marketing/',nota:'Página de la agencia',icono:'https://saulo9sb.github.io/resila-marketing/assets/img/logo-resila.jpg'}];
+  {id:'pag-resila',nombre:'RESILA Marketing',url:'https://saulo9sb.github.io/resila-marketing/',nota:'Página de la agencia',icono:'https://saulo9sb.github.io/resila-marketing/assets/img/logo-resila.jpg'},
+  {id:'pag-contabilidad',nombre:'Contabilidad',url:'https://saulo9sb.github.io/Contabilidad/',nota:'Contabilidad e impuestos desde cero',icono:'https://saulo9sb.github.io/Contabilidad/icon.svg',lote:1},
+  {id:'pag-bioquimica',nombre:'Bioquímica',url:'https://saulo9sb.github.io/Bioquimica/',nota:'Curso de bioquímica desde cero',icono:'https://saulo9sb.github.io/Bioquimica/icon.svg',lote:1}];
 /* se agregan una sola vez: si borras una, no vuelve a aparecer */
-async function asegurarPaginas(){if(cfg.pag0||!await putCfg({pag0:1}))return;for(const p of PAG0)if(!by('paginas',p.id))await put('paginas',p)}
+async function asegurarPaginas(){for(const [n,k] of [[0,'pag0'],[1,'pag1']]){if(cfg[k]||!await putCfg({[k]:1}))continue;
+  for(const {lote=0,...p} of PAG0)if(lote===n&&!by('paginas',p.id)&&!S.paginas.some(x=>urlPag(x.url)===p.url))await put('paginas',p)}}
 /* devuelve la dirección completa, o '' si no es una página web */
 function urlPag(t){t=String(t||'').trim();if(!t||/\s/.test(t))return '';if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(t))t='https://'+t;
   try{const u=new URL(t);return /^https?:$/.test(u.protocol)&&u.hostname.includes('.')&&!u.username?u.href:''}catch(e){return ''}}
@@ -1031,8 +1030,6 @@ const hostPag=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){r
 const pagsOrd=()=>S.paginas.map(x=>({...x,url:urlPag(x.url)})).sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
 const icoPag=x=>`<span class="pagi" style="background:${colorDe(x.id)}" aria-hidden="true">${esc([...(x.nombre||'?')][0].toUpperCase())}${urlPag(x.icono)?`<img src="${esc(urlPag(x.icono))}" alt="" onerror="this.remove()">`:''}</span>`;
 const lnkPag=(x,cl,body)=>`<a class="${cl}" ${x.url?`href="${esc(x.url)}"`:''} target="_blank" rel="noopener">${body}</a>`;
-/* acceso rápido en Inicio: solo abre; se agregan y editan en el catálogo */
-function vPagsInicio(){const ps=pagsOrd();return ps.length?`<section class="sec"><div class="sh"><h2>Mis Páginas</h2><button class="btn sm ghost" data-a="navCat" data-id="paginas">Ver catálogo</button></div><div class="pagq">${ps.map(x=>lnkPag(x,'pagb',icoPag(x)+`<b>${esc(x.nombre)}</b>`)).join('')}</div></section>`:''}
 function vPaginas(){const ps=pagsOrd();
   return `<p class="lead" style="margin:0 0 12px">Toca una página para abrirla.</p><div class="acts" style="margin:0 0 14px"><button class="btn pri" data-a="editPag">Agregar</button></div>`+
   (ps.length?`<div class="pags">${ps.map(x=>`<div class="pagc">${lnkPag(x,'paga',icoPag(x)+`<b>${esc(x.nombre)}</b><small>${esc(x.nota||hostPag(x.url))}</small>`)}<button class="page" data-a="editPag" data-id="${esc(x.id)}" aria-label="Editar ${esc(x.nombre)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></button></div>`).join('')}</div>`
