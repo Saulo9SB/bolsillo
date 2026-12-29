@@ -15,6 +15,10 @@ App personal instalable (PWA) que funciona sin internet y guarda los datos en el
 2. Toca **⋮ → Instalar app** (o "Agregar a pantalla principal").
 3. Ábrela desde su ícono: se ve a pantalla completa, sin barra del navegador.
 
+## Páginas (accesos directos)
+
+**Catálogos → Páginas** guarda ligas a tus sitios: tócalas para abrirlas, **Nueva** para agregar. Para llegar directo, mantén presionado el ícono de Bolsillo y elige **Mis páginas**; también puedes arrastrar esa opción a la pantalla principal.
+
 ## Pasar tus datos desde la versión en Claude
 
 1. En Bolsillo dentro de Claude: **Catálogos → Ajustes → Respaldo → Descargar**.
@@ -45,7 +49,7 @@ App personal instalable (PWA) que funciona sin internet y guarda los datos en el
 
 **Cuándo regresar a la versión anterior**
 - La app no abre, se queda en blanco o un flujo de dinero calcula mal.
-- Cómo: en GitHub, revierte el último commit; la versión anterior vuelve en minutos. Tus datos no se tocan, porque viven en el teléfono y no en el repo.
+- Cómo: en GitHub, revierte el último commit; la versión anterior vuelve en minutos. Tus datos no se tocan, porque viven en el teléfono y no en el repo. Si la versión a la que regresas abre la base con un número menor (`indexedDB.open('bolsillo', N)`), súbelo al más reciente (hoy 4) o no podrá leer los datos.
 
 ## Límites conocidos
 - Los avisos en segundo plano dependen de Chrome (sincronización periódica para apps instaladas). Si el teléfono no los da, el aviso llega al abrir la app.

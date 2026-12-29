@@ -1,5 +1,5 @@
 /* Service worker de Bolsillo: funciona sin internet y revisa pendientes en segundo plano. */
-const VER = 'bolsillo-5b6a0813';
+const VER = 'bolsillo-0821417e';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -8,7 +8,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== VER).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('bolsillo-') && k !== VER).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

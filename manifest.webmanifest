@@ -38,6 +38,17 @@
      "sizes": "192x192"
     }
    ]
+  },
+  {
+   "name": "Mis páginas",
+   "short_name": "Páginas",
+   "url": "./#paginas",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
   }
  ]
 }
