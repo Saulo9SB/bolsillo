@@ -144,6 +144,8 @@ async def main():
             await nav(pg,'prestamos'); await nav(pg,'prestamos'); ok('Préstamos muestra Abonar y el número de abono', await pg.locator('#main [data-a=pagarPrest]').count()>=1 and 'Abono 1 de' in await pg.inner_text('#main'))
             await pg.click('#main [data-a=pagarPrest] >> nth=0'); await W(pg,400); await pg.click('#sOk'); await W(pg)
             ok('Abonar desde la lista baja la deuda', abs(await saldo(pg,'DiDi Card')-2500)<.01)
+            await nav(pg,'prestamos'); await W(pg); await pg.click('#main details.abd summary >> nth=0'); await W(pg,200); at=await pg.inner_text('#main details.abd >> nth=0')
+            ok('Detalle de abonos con monto y fecha', 'Abono 2' in at and 'Abono 1' in at and '$' in at and str(__import__('datetime').date.today().year) in at, at[:200])
             await nav(pg,'tarjetas'); t=await pg.inner_text('#main')
             ok('Mis Tarjetas muestra la tarjeta, su préstamo y el pago sin intereses', 'DiDi Card' in t and 'pago sin intereses' in t.lower() and await pg.locator('#main [data-a=pagarTarjeta]').count()==1)
             await pg.click('#main [data-a=pagarTarjeta]'); await W(pg,300); ok('Pagar Tarjeta abre con monto sugerido', await pg.locator('#sheet #f_monto').count()==1); await pg.click('#sheet [data-a=close] >> nth=0'); await W(pg)
