@@ -8,7 +8,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== VER).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('bolsillo-') && k !== VER).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -24,7 +24,9 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Íconos, manifiesto y tipografías: primero la copia guardada.
-  if (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
+  // De los otros sitios del mismo dominio solo se guardan sus íconos.
+  const propio = url.href.startsWith(self.registration.scope) || (url.origin === location.origin && req.destination === 'image');
+  if (propio || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
       if (r.ok || r.type === 'opaque') { const copy = r.clone(); caches.open(VER).then(c => c.put(req, copy)); }
       return r;

@@ -25,7 +25,8 @@ h=h.replace('</body>',reg,1)
 open(f'{OUT}/index.html','w',encoding='utf-8').write(h)
 man={"name":"Bolsillo — finanzas y tareas","short_name":"Bolsillo","description":"Tus cuentas, pagos, procesos e inventario en el teléfono.","lang":"es-MX","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#f4f6fb","theme_color":"#4338ca","id":"./",
  "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
- "shortcuts":[{"name":"Nuevo movimiento","url":"./#nuevo","icons":[{"src":"icon-192.png","sizes":"192x192"}]}]}
+ "shortcuts":[{"name":"Nuevo movimiento","url":"./#nuevo","icons":[{"src":"icon-192.png","sizes":"192x192"}]},
+  {"name":"Mis páginas","short_name":"Páginas","url":"./#paginas","icons":[{"src":"icon-192.png","sizes":"192x192"}]}]}
 json.dump(man,open(f'{OUT}/manifest.webmanifest','w',encoding='utf-8'),ensure_ascii=False,indent=1)
 sw=open('sw.template.js',encoding='utf-8').read().replace('__VER__',ver)
 open(f'{OUT}/sw.js','w',encoding='utf-8').write(sw)
